@@ -582,6 +582,23 @@ input,select,textarea{font-weight:500}
 <div class="card"><h3>Что сильнее всего влияет на возврат клиента</h3><table id="r-w"></table><p class="mute" style="margin:8px 0 0">Плюс: с этим признаком клиенты возвращаются чаще. Минус: реже. Программа вывела это из истории заявок.</p></div>
 </section>
 
+<section id="t-ord">
+<h2>Заказы</h2>
+<p class="lead">Сколько стоит заказ и сколько стекла в каждой позиции. Программа считает по правилам KSM: площадь, кромка, тех вырез, фурнитура.</p>
+<div class="card"><h3>Посчитать позицию заказа</h3><div class="row">
+<label style="flex:1;min-width:220px">Материал<select id="o-mat"></select></label>
+<label>Высота, мм<input type="number" id="o-h" min="1" value="1316"></label>
+<label>Ширина, мм<input type="number" id="o-w" min="1" value="1124"></label>
+<label>Экземпляров<input type="number" id="o-n" min="1" value="4"></label>
+<label>Тех вырезов<input type="number" id="o-cut" min="0" value="0"></label>
+<label class="chk"><input type="checkbox" id="o-edge" checked>обработка кромки</label>
+<button class="b" id="o-go">Посчитать</button></div><div class="err" id="o-err" role="alert"></div><div id="o-out"></div></div>
+<div class="card"><div class="ph"><h3>Образцы заказов</h3><span class="mute" id="o-sum"></span></div>
+<div class="row sf" style="margin-bottom:10px"><label style="flex:1;max-width:340px">Поиск<input id="o-q" placeholder="Номер заказа, заказчик или менеджер" autocomplete="off"></label></div>
+<div class="scroll" style="max-height:340px"><table id="o-table"></table></div>
+<div id="o-card"></div></div>
+</section>
+
 <section id="t-deals">
 <div class="ph"><div><h2>Сделки</h2>
 <p class="lead">Одна доска: ваши сделки и заявки из файла вместе. Перетащите карточку в другую колонку, чтобы сменить этап.</p></div>
@@ -701,10 +718,10 @@ async function api(path,body,quiet){
   }catch(e){if(!quiet)$('net').hidden=false;return {error:'Программа не отвечает. Проверьте, что она запущена.'}}
   finally{if(!quiet)$('busy').classList.toggle('on',--PEND>0);if(btn){btn.disabled=false;btn.removeAttribute('aria-busy')}}
 }
-const NAV=[['',[['home','Главная']]],['Продажи',[['query','Запрос клиента'],['deals','Сделки'],['cal','Календарь'],['cli','Клиенты'],['rem','Напоминания'],['ask','Ассистент по каталогу']]],['Склад',[['cut','Раскрой заказов'],['stock','Остатки'],['sale','Продажа остатков']]],['Контроль',[['rep','Отчёты'],['man','Менеджеры']]],['Данные',[['chan','Мессенджеры'],['files','Файлы']]]];
-const ICO={cal:'M2 4h12v10H2zM2 7h12M5 2v3M11 2v3',deals:'M2 3h3v10H2zM6.5 3h3v7h-3zM11 3h3v5h-3z',home:'M2 8l6-5 6 5v6H9v-4H7v4H2z',query:'M11 7a4 4 0 11-8 0 4 4 0 018 0zM10 10l4 4',cli:'M11 5a3 3 0 11-6 0 3 3 0 016 0zM2 14c0-3 3-5 6-5s6 2 6 5',rem:'M4 11V7a4 4 0 018 0v4l1 1H3zM7 14h2',ask:'M2 3h12v8H7l-3 3v-3H2z',cut:'M2 2h12v12H2zM2 8h12M8 2v12',stock:'M2 5l6-3 6 3v6l-6 3-6-3zM2 5l6 3 6-3M8 8v6',sale:'M2 2h6l6 6-6 6-6-6zM5 5h.01',man:'M2 14V8M6 14V4M10 14V9M14 14V2',files:'M2 4h4l1 2h7v7H2z',chan:'M2 3h9v6H6l-2 2V9H2zM13 6h1v6h-1v2l-2-2H8',rep:'M3 2h7l3 3v9H3zM10 2v3h3M5.5 12V9M8 12V7M10.5 12v-2'};
+const NAV=[['',[['home','Главная']]],['Продажи',[['query','Запрос клиента'],['ord','Заказы'],['deals','Сделки'],['cal','Календарь'],['cli','Клиенты'],['rem','Напоминания'],['ask','Ассистент по каталогу']]],['Склад',[['cut','Раскрой заказов'],['stock','Остатки'],['sale','Продажа остатков']]],['Контроль',[['rep','Отчёты'],['man','Менеджеры']]],['Данные',[['chan','Мессенджеры'],['files','Файлы']]]];
+const ICO={cal:'M2 4h12v10H2zM2 7h12M5 2v3M11 2v3',deals:'M2 3h3v10H2zM6.5 3h3v7h-3zM11 3h3v5h-3z',home:'M2 8l6-5 6 5v6H9v-4H7v4H2z',query:'M11 7a4 4 0 11-8 0 4 4 0 018 0zM10 10l4 4',cli:'M11 5a3 3 0 11-6 0 3 3 0 016 0zM2 14c0-3 3-5 6-5s6 2 6 5',rem:'M4 11V7a4 4 0 018 0v4l1 1H3zM7 14h2',ask:'M2 3h12v8H7l-3 3v-3H2z',cut:'M2 2h12v12H2zM2 8h12M8 2v12',stock:'M2 5l6-3 6 3v6l-6 3-6-3zM2 5l6 3 6-3M8 8v6',sale:'M2 2h6l6 6-6 6-6-6zM5 5h.01',man:'M2 14V8M6 14V4M10 14V9M14 14V2',files:'M2 4h4l1 2h7v7H2z',chan:'M2 3h9v6H6l-2 2V9H2zM13 6h1v6h-1v2l-2-2H8',rep:'M3 2h7l3 3v9H3zM10 2v3h3M5.5 12V9M8 12V7M10.5 12v-2',ord:'M4 2h8v12H4zM6 5h4M6 8h4M6 11h2'};
 const TABS=NAV.flatMap(g=>g[1]);let TAB='home';
-const LOADERS={rep:loadRep,chan:loadChan,query:loadInbox,home:loadHome,cut:loadCut,stock:loadStock,deals:loadDeals,cal:loadCal,rem:loadRem,cli:loadCli,man:loadMan,sale:loadSale,files:loadFiles};
+const LOADERS={ord:loadOrd,rep:loadRep,chan:loadChan,query:loadInbox,home:loadHome,cut:loadCut,stock:loadStock,deals:loadDeals,cal:loadCal,rem:loadRem,cli:loadCli,man:loadMan,sale:loadSale,files:loadFiles};
 function show(t){
   document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='t-'+t));
   document.querySelectorAll('nav button').forEach(b=>{const on=b.dataset.t===t;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
@@ -1216,6 +1233,33 @@ $('g-q').oninput=gsearch;$('g-q').onfocus=gsearch;
 $('g-q').onkeydown=e=>{const n=GRES.length;if(e.key==='Enter'){gpick(GSEL)}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();GSEL=(GSEL+(e.key==='ArrowDown'?1:n-1))%n;[...$('g-res').children].forEach((b,i)=>b.classList.toggle('sel',i===GSEL))}};
 $('g-res').onclick=e=>{const b=e.target.closest('button');if(b)gpick(+b.dataset.i)};
 document.addEventListener('click',e=>{if(!e.target.closest('.gs'))$('g-res').style.display='none'});
+
+// ---- заказы: расчёт позиции и разбор образцов заказов
+let ORD=null;
+async function loadOrd(){
+  const r=await api('/api/orders');if(r.error)return;ORD=r;
+  if(!$('o-mat').options.length){$('o-mat').innerHTML=r.materials.map(m=>`<option value="${esc(m.id)}">${esc(m.name)} · ${num(m.price)} тг за м²</option>`).join('');const d=r.materials.find(m=>/6 мм прозрачн/i.test(m.name));if(d)$('o-mat').value=d.id}
+  $('o-sum').textContent=r.n?`${r.n} заказов. Пересчёт по правилам сошёлся с документом у ${r.ok} из ${r.n}.`:'Файл образцов заказов не найден.';
+  drawOrd();
+}
+function drawOrd(){
+  if(!ORD)return;const q=$('o-q').value.trim().toLowerCase();
+  const rows=ORD.rows.filter(x=>!q||(x.no+' '+x.customer+' '+x.manager).toLowerCase().includes(q));
+  $('o-table').innerHTML=rows.length?'<tr><th>Заказ</th><th>Дата</th><th>Менеджер</th><th>Заказчик</th><th class="n">Позиций</th><th class="n">Сумма, тг</th><th>Проверка</th></tr>'+
+  rows.map(x=>`<tr><td><button class="thb lnk" data-ord="${esc(x.no)}">${esc(x.no)}</button></td><td>${esc(x.date)}</td><td>${esc(x.manager)}</td><td>${esc(x.customer)}</td><td class="n">${x.n}</td><td class="n">${num(x.total)}</td><td>${x.ok?'<span class="tag">сходится</span>':'<span class="tag bad">расхождение</span>'}</td></tr>`).join('')
+  :'<tr><td class="mute">Такого заказа нет.</td></tr>';
+}
+$('o-q').oninput=drawOrd;
+$('o-table').onclick=async e=>{const b=e.target.closest('[data-ord]');if(!b)return;const o=await api('/api/order',{no:b.dataset.ord});if(o.error)return;
+  $('o-card').innerHTML=`<h3 style="margin:18px 0 6px">Заказ ${esc(o.no)} от ${esc(o.date)}: ${num(o.total)} тг</h3><p class="mute" style="margin:0 0 8px">${esc(o.customer)} · менеджер ${esc(o.manager)} · в документе ${num(o.doc_total)} тг</p>
+  <div class="scroll"><table><tr><th class="n">№</th><th>Позиция</th><th class="n">Количество</th><th>Как посчитано</th><th class="n">Сумма, тг</th></tr>`+
+  o.lines.map(l=>`<tr><td class="n">${l.line}</td><td>${esc(l.item)}</td><td class="n">${l.unit==='м2'?dec(l.qty)+' м²':num(l.qty)+' '+esc(l.unit)+'.'}</td><td>${esc(l.how)}</td><td class="n">${num(l.sum)}${l.ok?'':' <span class="tag bad">в документе '+num(l.doc)+'</span>'}</td></tr>`).join('')+
+  `<tr><td></td><td><b>Итого</b></td><td></td><td></td><td class="n"><b>${num(o.total)}</b></td></tr></table></div>`;
+  $('o-card').scrollIntoView({block:'nearest'})};
+$('o-go').onclick=async()=>{$('o-err').textContent='';
+  const r=await api('/api/order/calc',{id:$('o-mat').value,height:$('o-h').value,width:$('o-w').value,pieces:$('o-n').value,cutouts:$('o-cut').value,edge:$('o-edge').checked});
+  if(r.error){$('o-err').textContent=r.error;$('o-out').innerHTML='';return}
+  $('o-out').innerHTML=`<table style="margin-top:12px"><tr><th>Позиция</th><th>Как посчитано</th><th class="n">Сумма, тг</th></tr>`+r.lines.map(l=>`<tr><td>${esc(l.item)}</td><td>${esc(l.how)}</td><td class="n">${num(l.sum)}</td></tr>`).join('')+`<tr><td><b>Итого</b></td><td></td><td class="n"><b>${num(r.total)}</b></td></tr></table>`};
 
 // ---- отчёты: продажи и склад, сортировка по столбцу, выгрузка в файл
 const RT={};

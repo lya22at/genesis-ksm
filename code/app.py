@@ -6,7 +6,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs, unquote
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import core, assistant, dialogs, salebridge, cutting, clients, workcrm, channels, reports
+import core, assistant, dialogs, salebridge, cutting, clients, workcrm, channels, reports, orders
 
 PORT = int(os.environ.get('PORT', '8765'))
 LOCK = threading.Lock()
@@ -157,7 +157,11 @@ def api_stock_remove(b):
 
 
 def api_ask(b):
-    txt, kind = assistant.answer(core.kb(), str(b.get('q', ''))[:500])
+    q = str(b.get('q', ''))[:500]
+    about_order = orders.answer(q)      # вопрос про заказ из образцов: считаем по правилам расчёта заказа
+    if about_order:
+        return {'answer': about_order, 'kind': 'compute'}
+    txt, kind = assistant.answer(core.kb(), q)
     return {'answer': txt, 'kind': kind}
 
 
@@ -342,6 +346,8 @@ ROUTES = {'/api/crm': lambda _: workcrm.state(), '/api/crm/deal': safe(workcrm.d
           '/api/inbox': lambda _: workcrm.inbox_list(), '/api/inbox/add': safe(api_inbox_add),
           '/api/inbox/done': safe(workcrm.inbox_done),
           '/api/reports': api_reports,
+          '/api/orders': lambda _: dict(orders.summary(), materials=[{'id': m['id'], 'name': m['название'], 'price': m['цена_за_м2_тг']} for m in orders.materials()]),
+          '/api/order': lambda b: orders.order(str(b.get('no') or '')), '/api/order/calc': safe(orders.calc),
           '/api/channels': lambda _: channels.public(), '/api/channels/save': safe(channels.update)}
 
 
