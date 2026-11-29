@@ -1,0 +1,18 @@
+# ключи, токены и рабочие данные менеджера
+workdata/
+# закрытые данные организаторов и файлы результата: сдаются через Google Диск
+closed_in/
+closed_run/
+data/
+out/
+# черновики и внутренние заметки
+docs/*
+!docs/deck/
+!docs/ПИТЧ.md
+!docs/ПИТЧ-на-троих.md
+!docs/ПИТЧ-на-троих.pdf
+HANDOFF.md
+__pycache__/
+*.pyc
+.DS_Store
+engine/server/target/
