@@ -6,7 +6,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs, unquote
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import core, assistant, dialogs, salebridge, cutting, clients, workcrm, channels, reports, orders
+import core, assistant, dialogs, salebridge, cutting, clients, workcrm, channels, reports, orders, typos
 
 PORT = int(os.environ.get('PORT', '8765'))
 LOCK = threading.Lock()
@@ -161,7 +161,15 @@ def api_ask(b):
     about_order = orders.answer(q)      # вопрос про заказ из образцов: считаем по правилам расчёта заказа
     if about_order:
         return {'answer': about_order, 'kind': 'compute'}
-    txt, kind = assistant.answer(core.kb(), q)
+    kb = core.kb()
+    txt, kind = assistant.answer(kb, q)
+    if kind == 'manager' and txt == assistant.TO_MANAGER:     # товар не узнан: возможно, в названии опечатка
+        fix = typos.suggest(kb, q)
+        if fix:
+            txt2, kind2 = assistant.answer(kb, fix[0])
+            if kind2 in ('price', 'compute', 'hardware'):
+                how = ', '.join(f'«{a}» читаю как «{b}»' for a, b in fix[1])
+                return {'answer': f'Похоже, в названии опечатка: {how}. {txt2}', 'kind': kind2, 'fixed': True}
     return {'answer': txt, 'kind': kind}
 
 
