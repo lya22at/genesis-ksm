@@ -8,14 +8,14 @@
 - тех вырез = 7 000 тг за услугу;
 - фурнитура считается штуками по розничной цене.
 
-Образцы заказов лежат в code/data_open/orders_examples_lines.csv. На файлы закрытого прогона модуль не влияет.
+Образцы заказов лежат в code/samples/zakazy_obraztsy.csv. На файлы закрытого прогона модуль не влияет.
 """
 import csv, os, re
 from decimal import Decimal, ROUND_HALF_UP
 
 import core
 
-PATH = os.path.join(core.HERE, 'data_open', 'orders_examples_lines.csv')
+PATH = os.path.join(core.HERE, 'samples', 'zakazy_obraztsy.csv')   # не в data_open: там файл orders* приняли бы за заказы для раскроя
 EDGE = {'4': 300, '6': 400}      # тг за метр периметра по толщине стекла
 CUTOUT = 7000                    # тг за один тех вырез
 sp = core.sp
