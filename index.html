@@ -1,0 +1,1387 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KSM: остатки, цены, клиенты · демо Triple Trouble</title>
+<style>
+:root{--bg:#f5f8fa;--card:#fff;--ink:#33475b;--mute:#516f90;--line:#cbd6e2;--acc:#0091ae;--acc2:#e5f5f8;--bad:#d94c53;--bad2:#fdedee;--warn2:#fef8f0;--warnl:#f5c26b;--blue2:#f0f7fb;--bluel:#b8dbe8;--nav:#2d3e50;--cta:#ff7a59}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 -apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+body{display:grid;grid-template-columns:228px minmax(0,1fr);min-height:100vh}
+#side{background:#2d3e50;color:#fff;position:sticky;top:0;height:100vh;overflow:auto;padding:16px 10px 20px}
+#side h1{font-size:16px;margin:0 8px;font-weight:650}
+nav .grp{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#99acc2;margin:16px 10px 4px}
+nav button{display:block;width:100%;text-align:left;border:0;background:none;color:#eaf0f6;padding:8px 10px;border-radius:8px;font:inherit;font-size:14px;cursor:pointer}
+nav button:hover{background:#3e5974;color:#fff}
+nav button.on{background:var(--acc);color:#fff;font-weight:600}
+#top{position:sticky;top:0;z-index:6;background:#fff;border-bottom:1px solid var(--line);padding:10px 20px;display:flex;gap:12px;align-items:center}
+.gs{position:relative;flex:1;max-width:560px}.gs input{width:100%}
+#g-res{position:absolute;left:0;right:0;top:calc(100% + 4px);background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.12);display:none;max-height:380px;overflow:auto;z-index:8}
+#g-res button{display:flex;justify-content:space-between;gap:12px;width:100%;border:0;background:none;padding:9px 12px;font:inherit;text-align:left;cursor:pointer;color:var(--ink)}
+#g-res button:hover,#g-res button.sel{background:var(--acc2)}
+#g-res small{color:var(--mute);white-space:nowrap}
+#helper{position:fixed;right:0;top:0;bottom:0;width:380px;max-width:100vw;background:#fff;border-left:1px solid var(--line);box-shadow:-8px 0 30px rgba(0,0,0,.12);z-index:20;display:flex;flex-direction:column;transform:translateX(105%);transition:transform .2s;visibility:hidden}
+#helper.on{transform:none;visibility:visible}
+#helper .hh{background:#2d3e50;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
+#helper .hh button{border:0;background:none;color:#fff;font-size:20px;cursor:pointer;line-height:1}
+#helper .hb{padding:14px 16px;overflow:auto;flex:1;display:flex;flex-direction:column;gap:10px}
+#helper .tip{background:var(--acc2);border-radius:10px;padding:10px 12px;font-size:14px}
+#helper .tip b{display:block;margin-bottom:2px}
+#helper .qa{display:flex;flex-wrap:wrap;gap:6px}
+#helper .qa button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 11px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
+#helper .qa button:hover{border-color:var(--acc);color:var(--acc)}
+#helper .hf{padding:10px 16px 14px;border-top:1px solid var(--line);display:flex;gap:8px}
+#helper .chat{max-height:none;margin:0}
+#h-fab{position:fixed;right:20px;bottom:20px;z-index:15;border-radius:99px;box-shadow:0 6px 18px rgba(0,0,0,.2)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.chips button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
+.chips button.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.rec{display:grid;grid-template-columns:230px minmax(0,1fr) 270px;gap:14px;align-items:start}
+.rec dl{margin:0;font-size:14px}.rec dt{color:var(--mute);font-size:12px;margin-top:9px}.rec dd{margin:0;font-weight:600}
+.tl>div{border-left:2px solid var(--line);padding:0 0 14px 16px;margin-left:6px;position:relative}
+.tl>div::before{content:"";position:absolute;left:-6px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--acc)}
+.tl>div.lost::before{background:#99acc2}.tl>div.bad::before{background:var(--bad)}
+.tl small{color:var(--mute);display:block}
+.back{border:0;background:none;color:var(--acc);font:inherit;cursor:pointer;padding:0;margin:0 0 10px}
+main{max-width:1160px;margin:0 auto;padding:24px 20px 70px}
+section{display:none}section.on{display:block}
+h2{font-size:22px;margin:0 0 4px;letter-spacing:-.01em}
+p.lead{color:var(--mute);margin:0 0 18px;max-width:740px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:14px}
+.card h3{margin:0 0 8px;font-size:15px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
+label.chk{flex-direction:row;align-items:center;gap:6px;color:var(--ink);font-size:14px;padding-bottom:9px}
+input,select{font:inherit;padding:9px 10px;border:1px solid #cbd6e2;border-radius:8px;background:#fff;color:var(--ink);min-width:0}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+input[type=number]{width:118px}
+button.b{font:inherit;padding:10px 18px;border-radius:8px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer;font-weight:600}
+button.b:hover{background:#007a8c}
+button.b.sec{background:#fff;color:var(--acc)}button.b.sec:hover{background:var(--acc2)}
+button.b.sm{padding:5px 11px;font-size:13px}
+button.b:disabled{opacity:.55;cursor:wait}
+button.x{border:0;background:none;color:var(--bad);cursor:pointer;font:inherit;padding:2px 6px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--mute);font-weight:600;background:#f5f8fa}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.best{background:var(--acc2);font-weight:600}td.worst{background:var(--bad2);font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:14px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;text-align:left;font:inherit;color:inherit;display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start}
+button.kpi{cursor:pointer}button.kpi:hover{border-color:var(--acc)}
+.kpi b{display:block;font-size:24px;line-height:1.2;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.kpi span{font-size:13px;color:var(--mute);display:block;margin-top:3px}
+.kpi em{font-style:normal;font-size:12px;color:var(--acc);font-weight:600;display:block;margin-top:8px}
+.kpi.money{background:#2d3e50;color:#fff;border-color:#2d3e50}.kpi.money span{color:#cbd6e2}.kpi.money em{color:#7fd1de}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.rem{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;font-size:13px}
+.rem.first{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.rem svg{max-width:100%;height:auto;display:block;margin:7px 0}
+.tag{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;background:var(--acc2);color:var(--acc);font-weight:600;white-space:nowrap}
+.tag.bad{background:var(--bad2);color:var(--bad)}.tag.gray{background:#eaf0f6;color:var(--mute)}
+.err{color:var(--bad);margin:8px 0 0}
+.mute{color:var(--mute);font-size:13px}
+.step{display:grid;grid-template-columns:38px 1fr;gap:12px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:12px}
+.step .no{width:34px;height:34px;border-radius:50%;background:var(--acc);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center}
+.step h3{margin:4px 0 8px;font-size:16px}
+.step.ok{background:var(--acc2);border-color:#b8dbe8}.step.no-fit{background:var(--warn2);border-color:var(--warnl)}
+.big{font-size:18px;font-weight:650;margin:0 0 4px}
+.reply{background:var(--blue2);border:1px solid var(--bluel);border-radius:10px;padding:11px 13px;white-space:pre-wrap}
+.money3{display:flex;gap:26px;flex-wrap:wrap;margin:2px 0 6px}
+.money3 div b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+.money3 div span{font-size:12px;color:var(--mute)}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:18px}
+.how button{all:unset;box-sizing:border-box;cursor:pointer;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;justify-content:flex-start}
+.how button:hover{border-color:var(--acc)}
+.how i{font-style:normal;font-size:12px;color:var(--acc);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.how b{display:block;margin:2px 0 4px}
+.how span{font-size:13px;color:var(--mute);display:block}
+.chat{display:flex;flex-direction:column;gap:8px;max-height:400px;overflow:auto;margin-bottom:10px;min-height:60px}
+.msg{max-width:78%;padding:9px 13px;border-radius:13px}
+.msg.q{align-self:flex-end;background:#e5f5f8}
+.msg.a{align-self:flex-start;background:#fff;border:1px solid var(--line)}
+.msg small{display:block;color:var(--mute);margin-top:3px}
+.scroll{max-height:470px;overflow:auto}
+.scroll th{position:sticky;top:0}
+ul.notes{margin:0;padding:0;list-style:none}
+ul.notes li{padding:7px 0 7px 22px;position:relative;border-bottom:1px solid var(--line)}
+ul.notes li:last-child{border:0}
+ul.notes li::before{content:"";position:absolute;left:4px;top:15px;width:8px;height:8px;border-radius:50%;background:var(--bad)}
+ul.notes li.good::before{background:var(--acc)}
+a{color:var(--acc)}
+@media(max-width:1100px){.rec{grid-template-columns:1fr}}
+@media(max-width:760px){body{display:block}#side{position:static;height:auto;padding:10px}nav{display:flex;overflow-x:auto;gap:4px}nav .grp{display:none}nav button{width:auto;white-space:nowrap}.step{grid-template-columns:1fr}.msg{max-width:92%}}
+/* оформление в стиле привычных CRM */
+body{font-family:"Avenir Next","Segoe UI","Helvetica Neue",Arial,sans-serif;font-size:14px;grid-template-columns:212px minmax(0,1fr)}
+#side{padding:0 0 20px}
+#side .brand{height:54px;display:flex;align-items:center;gap:9px;padding:0 14px;border-bottom:1px solid #3e5974}
+#side .brand i{width:26px;height:26px;border-radius:6px;background:var(--cta);display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700;font-size:13px}
+#side h1{margin:0;font-size:15px}
+nav{padding:8px}
+nav button{display:flex;align-items:center;gap:10px;border-radius:4px;padding:8px 10px}
+nav button svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
+nav button.on{background:#3e5974;box-shadow:inset 3px 0 0 var(--cta)}
+#top{background:var(--nav);border:0;height:54px;padding:0 20px}
+.gs input{background:#3e5974;border-color:#3e5974;color:#fff;border-radius:4px}.gs input::placeholder{color:#b6c7d6}
+.gs input:focus{background:#fff;color:var(--ink)}
+#top .sp{flex:1}.gs{flex:3}
+#top .me{width:32px;height:32px;border-radius:50%;background:#516f90;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px}
+button.b{background:var(--cta);border-color:var(--cta);border-radius:3px;padding:9px 18px}
+button.b:hover{background:#ff8f73}
+button.b.sec{color:var(--cta);background:#fff}button.b.sec:hover{background:#fff8f6}
+#h-open{background:transparent;color:#fff;border-color:#7c98b6}#h-open:hover{background:#3e5974}
+#h-fab{border-radius:99px}
+h2{font-size:24px;font-weight:600;color:var(--ink)}
+main{max-width:1280px;padding:22px 26px 80px}
+.card,.kpi,.step,.rem,.how button{border-radius:3px}
+.card{box-shadow:0 1px 2px rgba(45,62,80,.06)}
+th{text-transform:uppercase;letter-spacing:.04em;font-size:11px;color:var(--ink);background:#f5f8fa;border-bottom:1px solid var(--line);border-top:1px solid var(--line)}
+tr:hover td{background:#f5f8fa}td.best,tr:hover td.best{background:#e5f8f6}td.worst,tr:hover td.worst{background:var(--bad2)}
+a,.lnk{color:var(--acc);font-weight:600;text-decoration:none}a:hover{text-decoration:underline}
+.tag{border-radius:3px;background:#e5f8f6;color:#00806b}
+.chips{gap:0;border-bottom:1px solid var(--line);margin:0 0 12px}
+.chips button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:9px 14px;color:var(--mute)}
+.chips button.on{background:none;color:var(--ink);border-color:var(--ink);font-weight:600}
+.ph{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
+.ava{width:64px;height:64px;border-radius:50%;background:#eaf0f6;color:var(--mute);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:600;margin:0 auto 8px}
+.acts{display:flex;justify-content:center;gap:12px;margin:12px 0 4px}
+.acts button{border:0;background:none;font:inherit;font-size:11px;color:var(--mute);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}
+.acts button i{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:#f5f8fa;display:flex;align-items:center;justify-content:center;font-style:normal;color:var(--acc);font-size:15px}
+.acts button:hover i{background:var(--acc2);border-color:var(--acc)}
+.tl>div{border:1px solid var(--line);border-left:3px solid #00bda5;border-radius:3px;padding:10px 12px;margin:0 0 8px;background:#fff}
+.tl>div::before{display:none}.tl>div.lost{border-left-color:#99acc2}.tl>div.bad{border-left-color:var(--bad)}
+.rec{grid-template-columns:260px minmax(0,1fr) 280px}
+#helper .hh{background:linear-gradient(90deg,#2d3e50,#516f90)}
+.msg{border-radius:4px}.reply{border-radius:3px}
+input,select{border-radius:3px;border-color:#cbd6e2;background:#f5f8fa}
+@media(max-width:760px){#side .brand{border:0}nav button svg{display:none}}
+.board{display:grid;grid-template-columns:repeat(4,minmax(220px,1fr));gap:12px;overflow-x:auto;align-items:start}
+.col{background:#eaf0f6;border:1px solid var(--line);border-radius:3px;min-width:220px}
+.col>header{padding:10px 12px;border-bottom:1px solid var(--line);font-weight:600;display:flex;justify-content:space-between;gap:8px}
+.col>header span{background:#fff;border-radius:99px;padding:0 8px;font-size:12px;color:var(--mute);height:20px}
+.col .cards{padding:8px;display:flex;flex-direction:column;gap:8px;max-height:560px;overflow:auto}
+.deal{background:#fff;border:1px solid var(--line);border-radius:3px;padding:9px 11px;cursor:pointer;font-size:13px}
+.deal:hover{border-color:var(--acc);box-shadow:0 2px 6px rgba(45,62,80,.12)}
+.deal b{display:block;font-size:14px}
+.col>footer{padding:8px 12px;border-top:1px solid var(--line);font-size:12px;color:var(--mute)}
+.deal[draggable=true]{cursor:pointer}.deal .x{float:right;margin:-3px -5px 0 0}
+.col.over{outline:2px dashed var(--acc);outline-offset:-2px;background:var(--acc2)}
+.board.s5{grid-template-columns:repeat(5,minmax(190px,1fr))}.board.s5 .col{min-width:190px}
+#modal{position:fixed;inset:0;background:rgba(45,62,80,.55);z-index:30;display:none;align-items:flex-start;justify-content:center;padding:70px 16px}
+#modal.on{display:flex}
+#modal .mbox{background:#fff;border-radius:4px;width:460px;max-width:100%;padding:20px 22px;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+#modal h3{margin:0 0 14px;font-size:18px}
+#modal label{margin-bottom:10px}#modal input,#modal select,#modal textarea{width:100%}
+textarea{font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:3px;background:#f5f8fa;color:var(--ink);min-height:70px;resize:vertical}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-left:1px solid var(--line);border-top:1px solid var(--line);background:#fff}
+.cal .wd{padding:6px 8px;font-size:11px;text-transform:uppercase;letter-spacing:.04em;background:#f5f8fa;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.cal .day{min-height:96px;padding:5px 6px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);cursor:pointer;font-size:12px}
+.cal .day:hover{background:#f5f8fa}.cal .day.out{background:#fafbfc;color:#99acc2}
+.cal .day .dn{font-weight:600;margin-bottom:3px;display:inline-block;min-width:22px;text-align:center}
+.cal .day.today .dn{background:var(--cta);color:#fff;border-radius:99px}
+.ev{display:block;width:100%;text-align:left;border:0;border-left:3px solid var(--acc);background:var(--acc2);border-radius:2px;padding:2px 5px;margin:0 0 3px;font:inherit;font-size:12px;color:var(--ink);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev.done{text-decoration:line-through;opacity:.55}.ev.late{border-color:var(--bad);background:var(--bad2)}
+.tl>div.call{border-left-color:var(--acc)}.tl>div.task{border-left-color:var(--cta)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
+/* ===== оформление по образцу нативных приложений: единые цвета, темы, доступность ===== */
+:root{--bg:#f2f2f7;--card:#fff;--ink:#1c1c1e;--mute:#5f5f66;--line:#dedee3;--acc:#00788c;--acc2:#e2f3f6;--on-acc:#fff;--cta:var(--acc);
+--fill:#e9e9ee;--hover:#f6f6f9;--side:#f2f2f7;--bar:rgba(255,255,255,.86);--hero:#1c1c1e;--good:#1f8a5b;--good2:#e3f5ec;
+--bad:#c5302c;--bad2:#fdebea;--warn2:#fff5e0;--warnl:#e9b44c;--blue2:#edf5fb;--bluel:#b9d7ea;--nav:var(--side);--r:12px;--rs:10px;color-scheme:light}
+html[data-theme=dark]{--bg:#000;--card:#1c1c1e;--ink:#f2f2f7;--mute:#aeaeb4;--line:#38383a;--acc:#4cc4d8;--acc2:#11343b;--on-acc:#04252b;
+--fill:#2c2c2e;--hover:#242426;--side:#1c1c1e;--bar:rgba(28,28,30,.86);--hero:#2c2c2e;--good:#4cd08d;--good2:#12301f;
+--bad:#ff7b72;--bad2:#3b1614;--warn2:#33270f;--warnl:#8a6a1e;--blue2:#13283a;--bluel:#27506b;color-scheme:dark}
+@media(prefers-color-scheme:dark){html[data-theme=auto]{--bg:#000;--card:#1c1c1e;--ink:#f2f2f7;--mute:#aeaeb4;--line:#38383a;--acc:#4cc4d8;--acc2:#11343b;--on-acc:#04252b;
+--fill:#2c2c2e;--hover:#242426;--side:#1c1c1e;--bar:rgba(28,28,30,.86);--hero:#2c2c2e;--good:#4cd08d;--good2:#12301f;
+--bad:#ff7b72;--bad2:#3b1614;--warn2:#33270f;--warnl:#8a6a1e;--blue2:#13283a;--bluel:#27506b;color-scheme:dark}}
+html[data-text=large] body{zoom:1.12}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Arial,sans-serif;font-size:15px;grid-template-columns:232px minmax(0,1fr)}
+/* боковое меню как список разделов */
+#side{background:var(--side);color:var(--ink);border-right:1px solid var(--line)}
+#side .brand{border-bottom:0;height:56px;padding:0 18px}
+#side .brand i{background:var(--acc);color:var(--on-acc);border-radius:8px}
+#side h1{font-size:17px;font-weight:700}
+nav{padding:4px 10px}
+nav .grp{color:var(--mute);margin:18px 10px 6px;font-weight:600}
+nav button{color:var(--ink);border-radius:var(--rs);padding:9px 10px;min-height:40px;font-size:15px}
+nav button svg{color:var(--acc);width:18px;height:18px}
+nav button:hover{background:var(--fill);color:var(--ink)}
+nav button.on{background:var(--acc);color:var(--on-acc);box-shadow:none;font-weight:600}
+nav button.on svg{color:var(--on-acc)}
+/* верхняя панель */
+#top{background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(18px);backdrop-filter:saturate(180%) blur(18px);border-bottom:1px solid var(--line);height:56px}
+.gs input,.gs input:focus{background:var(--fill);border-color:transparent;color:var(--ink);border-radius:var(--rs)}
+.gs input::placeholder{color:var(--mute)}
+#g-res{background:var(--card);border-color:var(--line);border-radius:var(--r)}
+#g-res button{min-height:40px}
+#h-open,#set-open{background:var(--acc2);color:var(--acc);border-color:transparent}
+#h-open:hover,#set-open:hover{background:var(--acc2);filter:brightness(.96)}
+#set-open{width:36px;min-width:36px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:50%}
+#set-open svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+/* заголовки и карточки */
+h2{font-size:28px;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
+p.lead{font-size:15px}
+.card,.kpi,.step,.rem,.how button{border-radius:var(--r);background:var(--card);border-color:var(--line)}
+.card{box-shadow:none}
+.card h3{font-size:16px}
+.kpi.money{background:var(--hero);border-color:var(--hero);color:#fff}.kpi.money span{color:#d1d1d6}.kpi.money em{color:#7fd9e8}
+.step.ok{background:var(--acc2);border-color:var(--bluel)}.step.no-fit{background:var(--warn2);border-color:var(--warnl)}
+.step .no{color:var(--on-acc)}
+.rem.first{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.rem svg{background:#fff;border-radius:6px}
+/* кнопки и поля: крупные области нажатия */
+button.b{background:var(--acc);border-color:var(--acc);color:var(--on-acc);border-radius:var(--rs);min-height:40px;padding:9px 18px}
+button.b:hover{background:var(--acc);filter:brightness(.93)}
+button.b.sec,label.b.sec{background:var(--acc2);color:var(--acc);border-color:transparent}
+button.b.sec:hover{background:var(--acc2);filter:brightness(.96)}
+button.b.sm,label.b.sm{min-height:34px;border-radius:8px;padding:6px 12px}
+label.b{flex-direction:row;align-items:center;font-weight:600;font-size:13px;cursor:pointer}
+input,select,textarea{background:var(--fill);border-color:transparent;border-radius:var(--rs);color:var(--ink);min-height:40px}
+input[type=checkbox]{min-height:0;width:18px;height:18px;accent-color:var(--acc)}
+button.x{color:var(--bad);min-width:28px;min-height:28px}
+:focus{outline:none}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-offset:1px}
+/* переключатель из сегментов */
+.chips{display:inline-flex;gap:2px;background:var(--fill);border:0;border-radius:var(--rs);padding:2px;margin:0 0 12px;max-width:100%;overflow-x:auto}
+.chips button{border:0;border-radius:8px;background:none;padding:6px 14px;color:var(--ink);white-space:nowrap}
+.chips button.on{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.14)}
+/* таблицы как списки */
+th{background:var(--card);color:var(--mute);border-top:0;border-bottom:1px solid var(--line)}
+th,td{padding:10px 10px}
+tr:hover td{background:var(--hover)}td.best,tr:hover td.best{background:var(--good2)}td.worst,tr:hover td.worst{background:var(--bad2)}
+.tag{border-radius:6px;background:var(--acc2);color:var(--acc)}.tag.bad{background:var(--bad2);color:var(--bad)}.tag.gray{background:var(--fill);color:var(--mute)}
+a,.lnk,.back{color:var(--acc)}
+/* переписка: сообщения пузырями */
+.msg{border-radius:18px;padding:9px 14px}
+.msg.q{background:var(--acc);color:var(--on-acc);border-bottom-right-radius:6px}
+.msg.a{background:var(--fill);border:0;color:var(--ink);border-bottom-left-radius:6px}
+.reply{border-radius:var(--r);background:var(--blue2);border-color:var(--bluel)}
+/* помощник и окна как листы */
+#helper{background:var(--card);border-left:1px solid var(--line)}
+#helper .hh{background:var(--card);color:var(--ink);border-bottom:1px solid var(--line);padding:14px 16px}
+#helper .hh button{color:var(--acc);font-size:24px;min-width:36px;min-height:36px}
+#helper .tip{border-radius:var(--r)}
+#helper .qa button{background:var(--fill);border-color:transparent;color:var(--ink);min-height:32px}
+#helper .qa button:hover{border-color:var(--acc);color:var(--acc)}
+#modal{background:rgba(0,0,0,.42)}
+#modal .mbox{background:var(--card);border-radius:16px;padding:22px 24px}
+#modal h3{font-size:20px;font-weight:700}
+/* доска сделок, клиент, календарь */
+.col{background:var(--fill);border-color:transparent;border-radius:var(--r)}
+.col>header span{background:var(--card)}
+.deal{background:var(--card);border-color:var(--line);border-radius:var(--rs)}
+.ava{background:var(--fill)}.acts button i{background:var(--fill);border-color:transparent}
+.tl>div{background:var(--card);border-color:var(--line);border-left-color:var(--good);border-radius:var(--rs)}
+.tl>div.lost{border-left-color:var(--mute)}.tl>div.bad{border-left-color:var(--bad)}.tl>div.call{border-left-color:var(--acc)}.tl>div.task{border-left-color:var(--warnl)}
+.cal{background:var(--card);border-radius:var(--r);overflow:hidden}
+.cal .wd{background:var(--card);color:var(--mute)}
+.cal .day:hover{background:var(--hover)}.cal .day.out{background:var(--bg);color:var(--mute)}
+.cal .day.today .dn{background:var(--bad);color:#fff}
+.ev{color:var(--ink);border-radius:5px}
+/* пустые и переходные состояния */
+.card.mute{text-align:left}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+@media(pointer:coarse){nav button,button.b,input,select,#g-res button{min-height:44px}button.b.sm{min-height:40px}}
+/* телефон: разделы в панели внизу экрана */
+@media(max-width:760px){
+body{display:block;padding-bottom:calc(66px + env(safe-area-inset-bottom))}
+#side{position:fixed;left:0;right:0;bottom:0;top:auto;height:auto;z-index:12;padding:0 0 env(safe-area-inset-bottom);border-right:0;border-top:1px solid var(--line);background:var(--bar);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+#side .brand{display:none}
+nav{display:flex;overflow-x:auto;gap:2px;padding:4px 6px}
+nav button{flex-direction:column;gap:3px;font-size:11px;min-width:76px;min-height:54px;padding:6px 4px;white-space:normal;text-align:center;line-height:1.15;justify-content:center}
+nav button svg{display:block;width:20px;height:20px}
+nav button.on{background:none;color:var(--acc)}nav button.on svg{color:var(--acc)}
+#h-fab{bottom:calc(78px + env(safe-area-inset-bottom))}
+main{padding:16px 14px 40px}h2{font-size:24px}
+#top{padding:0 12px;gap:8px}#top [data-go]{display:none}
+}
+
+/* ===== состояния по правилам vibe: загрузка, пусто, ошибка, защита от повторного нажатия ===== */
+#busy{position:fixed;top:0;left:0;right:0;height:3px;z-index:40;background:var(--acc);transform-origin:left;opacity:0;pointer-events:none}
+#busy.on{opacity:1;animation:busy 1.2s ease-in-out infinite}
+@keyframes busy{0%{transform:scaleX(.05)}60%{transform:scaleX(.75)}100%{transform:scaleX(1);opacity:.25}}
+@keyframes spin{to{transform:rotate(360deg)}}
+button.b[aria-busy=true]::after{content:"";width:12px;height:12px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;display:inline-block;margin-left:8px;vertical-align:-2px;animation:spin .7s linear infinite}
+button.b:disabled{opacity:.6;cursor:progress}
+#net{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;z-index:45;background:var(--card);color:var(--ink);border:1px solid var(--bad);border-radius:var(--r);padding:10px 12px 10px 16px;display:flex;gap:14px;align-items:center;box-shadow:0 8px 28px rgba(0,0,0,.22);max-width:calc(100vw - 24px)}
+#net[hidden]{display:none}
+.err{background:var(--bad2);color:var(--bad);border-radius:8px;padding:8px 12px;font-size:14px}
+.err:empty{display:none}
+.col .cards:empty::after{content:"Пока пусто. Перетащите сюда карточку.";color:var(--mute);font-size:13px;padding:16px 8px;text-align:center}
+#g-res:empty{display:none!important}
+nav button .badge{margin-left:auto;background:var(--bad);color:#fff;border-radius:99px;font-size:11px;font-weight:700;min-width:20px;height:20px;padding:0 6px;display:inline-flex;align-items:center;justify-content:center}
+nav button .badge:empty{display:none}
+tr.fresh td{background:var(--acc2)}
+details.how2{margin-top:10px;font-size:13px;color:var(--mute)}details.how2 summary{cursor:pointer;color:var(--acc);font-weight:600}
+details.how2 code{background:var(--fill);border-radius:5px;padding:1px 5px;color:var(--ink)}
+#t-files .card{overflow-x:auto}
+input[type=file]{max-width:100%;font-size:13px}
+
+/* ===== фирменный стиль KSM: синий знак, тёмно-синее меню, один акцент для действий и выбора ===== */
+:root{--bg:#f2f5f9;--card:#fff;--ink:#0c1726;--mute:#55647a;--line:#d9e1eb;--acc:#0864bd;--acc2:#e2eefb;--on-acc:#fff;--cta:var(--acc);
+--fill:#e7ecf3;--hover:#f4f7fb;--side:#071220;--side-ink:#e4ecf7;--side-mute:#8ea2be;--side-hover:#12213a;--brand:#0864bd;--azure:#2fbafb;
+--bar:rgba(255,255,255,.9);--hero:#071220;--good:#127149;--good2:#e1f4ea;--bad:#c22f2b;--bad2:#fdebea;--warn2:#fff5e0;--warnl:#e2a93b;--blue2:#edf4fc;--bluel:#b7d3f1}
+html[data-theme=dark]{--bg:#050a12;--card:#0d1726;--ink:#e8eef7;--mute:#9fb0c7;--line:#1e2b40;--acc:#45a6ff;--acc2:#0e2948;--on-acc:#03162c;
+--fill:#15213a;--hover:#111c2f;--side:#071220;--bar:rgba(13,23,38,.9);--hero:#12233d;--good:#4cd08d;--good2:#11301f;--bad:#ff7b72;--bad2:#3b1614;--warn2:#33270f;--warnl:#8a6a1e;--blue2:#10243c;--bluel:#254a73}
+@media(prefers-color-scheme:dark){html[data-theme=auto]{--bg:#050a12;--card:#0d1726;--ink:#e8eef7;--mute:#9fb0c7;--line:#1e2b40;--acc:#45a6ff;--acc2:#0e2948;--on-acc:#03162c;
+--fill:#15213a;--hover:#111c2f;--side:#071220;--bar:rgba(13,23,38,.9);--hero:#12233d;--good:#4cd08d;--good2:#11301f;--bad:#ff7b72;--bad2:#3b1614;--warn2:#33270f;--warnl:#8a6a1e;--blue2:#10243c;--bluel:#254a73}}
+/* то, что рисует сам браузер, тоже в фирменных цветах */
+::selection{background:var(--brand);color:#fff}
+html{scrollbar-color:var(--line) transparent;caret-color:var(--acc);accent-color:var(--acc)}
+a{text-underline-offset:3px}
+h2,h3{text-wrap:balance}
+/* меню: тёмно-синий фон логотипа, знак KSM, выбранный раздел фирменным синим */
+#side{background:var(--side);color:var(--side-ink);border-right:0;scrollbar-color:#22324d transparent}
+#side .brand{height:auto;gap:11px;padding:16px 16px 12px}
+#side .brand img{display:block;flex:none}
+#side h1{font-size:19px;font-weight:800;letter-spacing:.05em;line-height:1;color:#fff}
+#side .brand span{display:block;font-size:11px;letter-spacing:.09em;color:var(--side-mute);margin-top:5px;font-weight:600}
+nav .grp{color:var(--side-mute)}
+nav button{color:var(--side-ink);transition:background-color .16s ease-out,color .16s ease-out}
+nav button svg{color:var(--azure)}
+nav button:hover{background:var(--side-hover);color:#fff}
+nav button.on{background:var(--brand);color:#fff}
+nav button.on svg{color:#fff}
+nav button:focus-visible{outline-color:var(--azure)}
+/* значки в кнопках: одна толщина линии, как в меню */
+svg.ic{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vertical-align:-2px;margin-right:6px}
+svg.ic[data-fill]{fill:currentColor;stroke:none}
+#k-prev svg.ic,#k-next svg.ic,#h-close svg.ic,button.x svg.ic{margin:0}
+button.x svg.ic{width:12px;height:12px}
+#helper .hh b{display:flex;align-items:center}
+/* кнопки и состояния */
+button.b,.chips button,.deal,.how button,button.kpi,#g-res button{transition:background-color .16s ease-out,border-color .16s ease-out,filter .16s ease-out}
+button.b:active{filter:brightness(.88)}
+.kpi.money{background:var(--hero);border-color:var(--hero)}.kpi.money span{color:#c5d3e6}.kpi.money em{color:#7cc4ff}
+.how button b{font-size:15px;margin:0 0 4px}
+/* один способ приподнять элемент: либо рамка, либо тень */
+#g-res{border:0;box-shadow:0 10px 30px rgba(7,18,32,.18)}
+#net{border:0;box-shadow:0 10px 30px rgba(7,18,32,.28)}
+#helper{border-left:0;box-shadow:-10px 0 34px rgba(7,18,32,.16)}
+.deal:hover{box-shadow:none;border-color:var(--acc)}
+/* вместо цветной полосы слева: точка статуса */
+.tl>div{border-left:1px solid var(--line);padding-left:30px;position:relative}
+.tl>div::before{display:block;content:"";position:absolute;left:12px;top:15px;width:8px;height:8px;border-radius:50%;background:var(--good)}
+.tl>div.lost::before{background:var(--mute)}.tl>div.bad::before{background:var(--bad)}.tl>div.call::before{background:var(--acc)}.tl>div.task::before{background:var(--warnl)}
+.ev{border-left:0;padding:2px 6px}
+.ev.late{background:var(--bad2);color:var(--bad)}
+/* загрузка: заготовка на месте числа */
+.sk{display:block;width:7.5ch;height:1.15em;border-radius:6px;background:linear-gradient(90deg,var(--fill) 25%,var(--hover) 50%,var(--fill) 75%);background-size:200% 100%;animation:sk 1.3s ease-in-out infinite}
+.kpi.money .sk{background:linear-gradient(90deg,#16253d 25%,#22365a 50%,#16253d 75%);background-size:200% 100%}
+@keyframes sk{from{background-position:100% 0}to{background-position:-100% 0}}
+#busy{background:var(--azure)}
+@media(max-width:760px){
+#side{background:rgba(7,18,32,.94);border-top:0}
+nav button.on{background:none;color:var(--azure)}nav button.on svg{color:var(--azure)}
+nav button{position:relative}nav button .badge{position:absolute;top:2px;left:calc(50% + 6px);margin:0;min-width:17px;height:17px;font-size:10px}
+}
+
+/* ===== склад: каждый остаток нарисован в своих пропорциях и в цвете материала ===== */
+.sf label{font-size:12px}
+.fit{display:flex;align-items:center;gap:6px}.fit input{width:92px}
+.pcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));gap:12px}
+.pc{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px;background:var(--card)}
+.pc.used{background:var(--hover)}
+.pc .stage{height:118px;display:flex;align-items:center;justify-content:center;background:var(--bg);border-radius:8px;padding:10px}
+.glass{position:relative;max-height:100%;border:1px solid;border-radius:2px;box-shadow:0 2px 0 rgba(7,18,32,.18)}
+.g-clr{background:linear-gradient(135deg,#eef8fe 0%,#cfe8f7 44%,#eaf6fd 54%,#c2dff2 100%);border-color:#8fbfdd}
+.g-tmp{background:linear-gradient(135deg,#eef8fe 0%,#cfe8f7 44%,#eaf6fd 54%,#c2dff2 100%);border-color:#2f7fb3;outline:1px dashed #2f7fb3;outline-offset:-5px}
+.g-mir{background:linear-gradient(118deg,#f6f8fa 0%,#c6ced7 28%,#fafbfc 46%,#aeb8c3 68%,#e3e8ed 100%);border-color:#8792a0}
+.g-gry{background:linear-gradient(135deg,#aeb6bf,#7b848e);border-color:#58616b}
+.g-brz{background:linear-gradient(135deg,#c8a47a,#946c41);border-color:#73522c}
+.glass .crack{position:absolute;right:0;top:0;width:44%;max-width:26px;height:auto;fill:none;stroke:#c22f2b;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transform:scaleX(-1)}
+.pm{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:2px}
+.pm b{font-size:15px}.pm .sz{font-variant-numeric:tabular-nums;font-weight:600}
+.pn{font-size:13px;color:var(--mute)}
+.pt{display:flex;flex-wrap:wrap;gap:4px;min-height:21px}
+.pl{display:flex;justify-content:space-between;gap:8px;font-size:13px}.pl span:last-child{font-variant-numeric:tabular-nums;color:var(--mute);white-space:nowrap}
+.pc button{margin-top:auto;align-self:flex-start}
+.tag.warn{background:var(--warn2);color:#8a5a00}
+html[data-theme=dark] .tag.warn{color:#f0c56a}
+.sw{display:inline-block;width:14px;height:14px;border:1px solid;border-radius:3px;vertical-align:-2px;margin-right:7px;outline-offset:-3px}
+.thb{all:unset;cursor:pointer;font:inherit;color:inherit;text-transform:inherit;letter-spacing:inherit}
+.thb:hover{color:var(--acc)}.thb:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+select:disabled{opacity:.5}
+[hidden]{display:none!important}
+
+/* ===== отчёты ===== */
+.rbar{height:4px;background:var(--fill);border-radius:2px;margin-top:5px;min-width:90px}
+.rbar i{display:block;height:100%;background:var(--acc);border-radius:2px}
+.weeks{display:flex;align-items:flex-end;gap:6px;height:150px;padding-top:8px;overflow-x:auto}
+.weeks>div{flex:1;min-width:26px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px}
+.weeks i{display:block;width:100%;max-width:38px;background:var(--acc);border-radius:4px 4px 0 0}
+.weeks span{font-size:11px;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
+
+/* ===== главная: одна тёмно-синяя панель с главным числом, список дел и экономия по видам стекла ===== */
+.hero{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,1fr);gap:0;background:var(--hero);color:#fff;border-radius:16px;overflow:hidden;margin-bottom:14px}
+.hero .hl{padding:28px 30px 26px}
+.hero h3{margin:0;font-size:15px;font-weight:600;color:#a9bfdc}
+.hero .hn{margin:6px 0 0;font-size:56px;line-height:1.05;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.hero .hs{margin:10px 0 18px;color:#c5d3e6;max-width:52ch}
+.hero .split{height:14px;border-radius:7px;background:#22365a;overflow:hidden}
+.hero .split i{display:block;height:100%;background:var(--azure);border-radius:7px 0 0 7px;transition:width .5s cubic-bezier(.16,1,.3,1)}
+.hero .legend{display:flex;gap:18px;flex-wrap:wrap;margin:9px 0 20px;font-size:13px;color:#c5d3e6}
+.hero .legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}.hero .d1{background:var(--azure)}.hero .d2{background:#22365a;outline:1px solid #3a5380}
+.hero button.b{background:#fff;border-color:#fff;color:#071220}
+.hero .hr{margin:0;padding:10px 30px;background:#0c1b30;display:flex;flex-direction:column;justify-content:center}
+.hero .hr div{padding:16px 0;border-bottom:1px solid #1c2e4a}.hero .hr div:last-child{border:0}
+.hero dt{font-size:13px;color:#a9bfdc}.hero dd{margin:3px 0 0;font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.hero .sk{background:linear-gradient(90deg,#16253d 25%,#22365a 50%,#16253d 75%);background-size:200% 100%}
+.h2col{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;align-items:start}
+.h2col .card{margin-bottom:14px}
+.todo button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:76px minmax(0,1fr) 16px;gap:12px;align-items:center;width:100%;padding:11px 6px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:8px;transition:background-color .16s ease-out}
+.todo button:last-child{border-bottom:0}
+.todo button:hover{background:var(--hover)}.todo button:focus-visible{outline:3px solid var(--acc);outline-offset:-2px}
+.todo b{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.todo b.hot{color:var(--bad)}
+.todo span{font-size:13px;color:var(--mute);display:block}.todo strong{display:block;font-size:14px;font-weight:600;color:var(--ink)}
+.todo svg.ic{margin:0;color:var(--mute)}
+.mats>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+.mats>div:last-child{border-bottom:0}
+.mats span{grid-column:1}.mats b{grid-column:2;grid-row:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mats i{grid-column:1;display:block;height:6px;background:var(--fill);border-radius:3px;align-self:center}.mats u{display:block;height:100%;background:var(--acc);border-radius:3px}
+.mats em{grid-column:2;grid-row:2;font-style:normal;color:var(--mute);text-align:right;font-variant-numeric:tabular-nums;font-size:12px}
+.acts2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:4px 18px}
+.acts2 button{all:unset;box-sizing:border-box;cursor:pointer;padding:10px 12px;border-radius:10px;transition:background-color .16s ease-out}
+.acts2 button:hover{background:var(--hover)}.acts2 button:focus-visible{outline:3px solid var(--acc)}
+.acts2 b{display:block;color:var(--acc);font-size:14px}.acts2 span{display:block;font-size:13px;color:var(--mute);margin-top:2px}
+@media(max-width:900px){.hero,.h2col{grid-template-columns:1fr}.hero .hn{font-size:40px}.hero .hl{padding:22px 20px}.hero .hr{padding:6px 20px}}
+@font-face{font-family:'Manrope';font-style:normal;font-display:swap;font-weight:400;src:url(fonts/manrope-cyrillic-ext-400-normal.woff2) format('woff2');unicode-range:U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F}
+@font-face{font-family:'Manrope';font-style:normal;font-display:swap;font-weight:400;src:url(fonts/manrope-cyrillic-400-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Manrope';font-style:normal;font-display:swap;font-weight:400;src:url(fonts/manrope-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Manrope';font-style:normal;font-display:swap;font-weight:500;src:url(fonts/manrope-cyrillic-ext-500-normal.woff2) format('woff2');unicode-range:U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F}
+@font-face{font-family:'Manrope';font-style:normal;font-display:swap;font-weight:500;src:url(fonts/manrope-cyrillic-500-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Manrope';font-style:normal;font-display:swap;font-weight:500;src:url(fonts/manrope-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Manrope';font-style:normal;font-display:swap;font-weight:600;src:url(fonts/manrope-cyrillic-ext-600-normal.woff2) format('woff2');unicode-range:U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F}
+@font-face{font-family:'Manrope';font-style:normal;font-display:swap;font-weight:600;src:url(fonts/manrope-cyrillic-600-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Manrope';font-style:normal;font-display:swap;font-weight:600;src:url(fonts/manrope-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Manrope';font-style:normal;font-display:swap;font-weight:700;src:url(fonts/manrope-cyrillic-ext-700-normal.woff2) format('woff2');unicode-range:U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F}
+@font-face{font-family:'Manrope';font-style:normal;font-display:swap;font-weight:700;src:url(fonts/manrope-cyrillic-700-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Manrope';font-style:normal;font-display:swap;font-weight:700;src:url(fonts/manrope-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Manrope';font-style:normal;font-display:swap;font-weight:800;src:url(fonts/manrope-cyrillic-ext-800-normal.woff2) format('woff2');unicode-range:U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F}
+@font-face{font-family:'Manrope';font-style:normal;font-display:swap;font-weight:800;src:url(fonts/manrope-cyrillic-800-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Manrope';font-style:normal;font-display:swap;font-weight:800;src:url(fonts/manrope-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+/* ===== шрифт Manrope: широкий геометрический, как надпись KSM в логотипе; цифры в столбик ===== */
+body,input,select,textarea,button{font-family:'Manrope',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+body{font-size:15px;font-weight:500;-webkit-font-smoothing:antialiased}
+h2{font-weight:800;letter-spacing:-.025em;font-size:30px}
+h3,.card h3{font-weight:700;letter-spacing:-.01em}
+b,strong,th{font-weight:700}
+p.lead{font-weight:500;font-size:16px}
+nav button{font-weight:600;font-size:14.5px}nav button.on{font-weight:700}
+nav .grp{font-weight:700;letter-spacing:.09em}
+button.b{font-weight:700;letter-spacing:-.005em}
+th{font-size:11px;letter-spacing:.06em}
+.hero .hn{font-weight:800;letter-spacing:-.035em;font-size:60px}
+.hero dd{font-weight:800}
+.kpi b{font-weight:800;letter-spacing:-.02em}
+.todo b{font-weight:800}
+#side h1{font-weight:800;letter-spacing:.06em}
+.mute,.pn,label{font-weight:500}
+input,select,textarea{font-weight:500}
+.hero .hn{white-space:nowrap}
+@media(max-width:900px){.hero .hn{font-size:40px}h2{font-size:26px}}
+@media(max-width:760px){.hero .hn{font-size:36px}nav button{font-size:10.5px;min-width:82px;font-weight:600}}
+</style>
+<style>#demo-bar{position:fixed;left:248px;bottom:14px;z-index:50;max-width:360px;background:#071220;color:#e4ecf7;font-size:12.5px;line-height:1.4;padding:9px 13px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+@media(max-width:760px){#demo-bar{left:8px;right:8px;top:8px;bottom:auto;max-width:none}}
+#demo-bar b{color:#7cc4ff}#demo-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:60;background:#071220;color:#fff;border-radius:12px;padding:12px 18px;max-width:min(560px,92vw);font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.3);display:none}</style>
+<script>(function(){
+const DEMO="Это демо-версия на открытых данных: изменения здесь не сохраняются. Полная версия запускается на ноутбуке двойным щелчком.";
+const norm=(route,b)=>{const o={};Object.keys(b||{}).sort().forEach(k=>{let v=b[k];
+ if(typeof v==='string'){let t=v.trim();if(route==='/api/ask'&&k==='q'){t=t.toLowerCase().replace(/ё/g,'е').replace(/\s+/g,' ').replace(/[\s?!.]+$/,'')}
+ else if(/^-?\d+(\.\d+)?$/.test(t)){t=Number(t)}v=t}o[k]=v});return route+'|'+JSON.stringify(o)};
+const fnv=s=>{let h=0x811c9dc5;for(const b of new TextEncoder().encode(s)){h^=b;h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,'0')};
+const toast=t=>{const e=document.getElementById('demo-toast');if(!e)return;e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',4500)};
+const ok=o=>new Response(JSON.stringify(o),{status:200,headers:{'Content-Type':'application/json'}});
+const real=window.fetch.bind(window);
+window.fetch=async(url,opt)=>{const u=String(url);if(!u.startsWith('/api/'))return real(url,opt);
+ const route=u.split('?')[0];let body={};try{body=opt&&typeof opt.body==='string'?JSON.parse(opt.body):{}}catch(e){}
+ const r=await real('api/'+fnv(norm(route,body))+'.json');if(r.ok)return r;
+ if(route==='/api/ask')return ok({answer:'В демо-версии помощник отвечает только на подготовленные вопросы: цены из прайса, примеры со страницы «Ассистент по каталогу» и заказы из образцов, например «сколько стоит заказ №14705». Полная версия отвечает на любой вопрос.',kind:''});
+ if(route==='/api/query'||route==='/api/order/calc'){toast('В демо-версии посчитаны примеры: размеры 500×500, 600×400, 1000×1000, 1200×1200 и 2000×1500. Полная версия считает любой размер.');return ok({error:'В демо-версии посчитаны только примеры размеров.'})}
+ if(route==='/api/inbox/add'&&body.source==='Вручную')return ok({item:{}});
+ toast(DEMO);return ok({error:DEMO})};
+document.addEventListener('DOMContentLoaded',()=>{const b=document.createElement('div');b.id='demo-bar';
+ b.innerHTML='<b>Демо-версия</b> на открытых данных кейса: изменения не сохраняются, заявки во входящих тестовые. Полная версия работает без интернета на ноутбуке.';
+ document.body.prepend(b);const t=document.createElement('div');t.id='demo-toast';document.body.appendChild(t)});
+})();</script>
+<script>(function(){try{var d=document.documentElement;d.dataset.theme=localStorage.getItem("ksm-theme")||"light";d.dataset.text=localStorage.getItem("ksm-text")||"normal"}catch(e){document.documentElement.dataset.theme="light"}})()</script>
+</head>
+<body>
+<aside id="side" aria-label="Разделы программы"><div class="brand"><img src="data:image/png;base64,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" alt="" width="52" height="34"><div><h1>KSM</h1><span>KAZSTEKLOMONTAZH</span></div></div><nav id="nav"></nav></aside>
+<div id="wrap">
+<div id="top"><div class="gs"><input id="g-q" aria-label="Поиск по программе" placeholder="Поиск: клиент C175, остаток, раздел или размер 500×500" autocomplete="off"><div id="g-res"></div></div>
+<span class="sp"></span><button class="b sm" data-go="query"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>Новый запрос</button><button class="b sec sm" id="h-open"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true" data-fill><path d="M8 1.5l1.6 4.9 4.9 1.6-4.9 1.6L8 14.5l-1.6-4.9L1.5 8l4.9-1.6z"/></svg>Помощник</button><button class="b sec sm" id="set-open" aria-label="Настройки" title="Настройки"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h7M12 4h2M2 8h2M7 8h7M2 12h8M13 12h1M10.5 2.5v3M5.5 6.5v3M11.5 10.5v3"/></svg></button></div>
+<main>
+
+<section id="t-home">
+<h2>Склад и продажи сегодня</h2>
+<p class="lead">Сколько стекла экономят остатки, что ждёт ответа и где лежат деньги.</p>
+<div id="h-hero" class="hero"></div>
+<div class="h2col">
+<div class="card"><h3>Что сделать сейчас</h3><div class="todo" id="h-todo"></div></div>
+<div class="card"><h3>Экономия по видам стекла</h3><div id="h-mats" class="mats"></div></div>
+</div>
+<div class="card"><h3>С чего начать</h3>
+<div class="acts2">
+<button data-go="query"><b>Проверить запрос</b><span>Пришёл клиент: остаток, цена, ответ и кому напомнить.</span></button>
+<button data-go="cut"><b>Раскроить все детали</b><span>Пришла пачка заказов: что резать из остатков, что из нового листа.</span></button>
+<button data-go="stock"><b>Обновить склад</b><span>После реза: добавить новый кусок и убрать использованный.</span></button>
+<button data-go="rep"><b>Открыть отчёты</b><span>Для руководителя: продажи по менеджерам и видам товара.</span></button>
+</div></div>
+</section>
+
+<section id="t-query">
+<h2>Запрос клиента</h2>
+<p class="lead">Сюда приходят заявки из мессенджеров и те, что менеджер ввёл сам. По каждой программа проходит всю цепочку: склад, цена, ответ клиенту, напоминания.</p>
+<div class="card"><div class="ph"><h3>Входящие заявки <span class="tag" id="q-new"></span></h3><button class="b sec sm" id="q-test">Тестовая заявка из мессенджера</button></div>
+<p class="mute" style="margin:0 0 10px">По каждой заявке сразу создаются сделка на этапе «Новая» и задача в календаре на сегодня. Список обновляется сам.</p>
+<div class="scroll" style="max-height:300px"><table id="q-in"></table></div>
+<details class="how2"><summary>Как подключить чат-бота</summary><p>Чат-бот мессенджера отправляет заявку запросом POST на адрес <code>http://localhost:8765/api/inbox/hook</code> с заголовком <code>X-KSM-Key</code>. Ключ лежит в файле <code>workdata/hook_key.txt</code>. В теле запроса: <code>{"source":"WhatsApp","client":"имя клиента","text":"текст сообщения"}</code>. Источники: WhatsApp, Telegram, Instagram, Сайт. Telegram, WhatsApp и Instagram подключаются проще: на вкладке «Мессенджеры» достаточно вставить токен. Кнопка «Тестовая заявка» показывает, как заявка придёт.</p></details></div>
+<div class="card"><h3>Проверить заявку</h3><div class="row">
+<label>Клиент<input id="q-cli" placeholder="Имя или номер, можно не заполнять" style="width:230px"></label>
+<label>Материал<select id="q-mat"></select></label>
+<label>Длина, мм<input type="number" id="q-l" value="500" min="1"></label>
+<label>Ширина, мм<input type="number" id="q-w" value="500" min="1"></label>
+<label class="chk"><input type="checkbox" id="q-prem">нужен кусок без дефектов</label>
+<button class="b" id="q-go">Проверить</button>
+</div><div class="err" id="q-err" role="alert"></div>
+<p class="mute" style="margin:10px 0 0">Попробуйте: <a href="#" class="qex" data-m="mirror-4" data-l="500" data-w="500">зеркало 500×500</a> (остаток есть) · <a href="#" class="qex" data-m="grey-8" data-l="2000" data-w="1500">серое стекло 2000×1500</a> (остатка нет) · <a href="#" class="qex" data-m="temp-6" data-l="1200" data-w="1200">калёное 1200×1200</a> (только точный размер)</p></div>
+<div id="q-out"></div>
+</section>
+
+<section id="t-cut">
+<h2>Раскрой заказов</h2>
+<p class="lead">Программа раскладывает все детали из файла заказов по остаткам. Что не поместилось, режется из нового листа.</p>
+<div id="c-out"><div class="card mute">Считаю раскрой, это занимает до 20 секунд…</div></div>
+<div class="card mute">Правила: тот же материал; отступ 5 мм от края остатка; 3 мм на рез между деталями; калёное стекло не режется (нужен остаток того же размера, допуск 2 мм); детали без дефектов не кладутся в остаток с дефектом.</div>
+</section>
+
+<section id="t-stock">
+<h2>Склад остатков</h2>
+<p class="lead">Все обрезки на стеллажах. После реза добавьте новый кусок, использованный уберите: тогда программа всегда знает, что лежит на складе.</p>
+<div class="card"><h3>Добавить остаток</h3><div class="row">
+<label>Материал<select id="s-mat"></select></label>
+<label>Длина, мм<input type="number" id="s-l" min="1"></label>
+<label>Ширина, мм<input type="number" id="s-w" min="1"></label>
+<label>Где лежит<input id="s-place" placeholder="Стеллаж A, ячейка 1"></label>
+<label class="chk"><input type="checkbox" id="s-def">есть скол или трещина</label>
+<button class="b" id="s-add">Добавить</button></div><div class="err" id="s-err" role="alert"></div></div>
+<div class="card">
+<div class="row sf">
+<label style="flex:1;min-width:200px">Поиск<input id="s-q" placeholder="Номер, стеллаж или ячейка" autocomplete="off"></label>
+<label>Материал<select id="s-filter"></select></label>
+<label>Состояние<select id="s-fdef"><option value="">любое</option><option value="0">без дефектов</option><option value="1">с дефектом</option></select></label>
+<label>Сколько лежит<select id="s-age"><option value="">любой срок</option><option value="a">до полугода</option><option value="b">от полугода до года</option><option value="c">больше года</option></select></label>
+<label>Занятость<select id="s-use"><option value="">все</option><option value="free">свободные</option><option value="used">идут в заказы</option></select></label>
+</div>
+<div class="row sf" style="margin-top:10px">
+<label>Поместится деталь, мм<span class="fit"><input type="number" id="s-fl" min="1" placeholder="длина" aria-label="Длина детали, мм"><span aria-hidden="true">×</span><input type="number" id="s-fw" min="1" placeholder="ширина" aria-label="Ширина детали, мм"></span></label>
+<label>Порядок<select id="s-sort"><option value="id">по номеру</option><option value="big">сначала крупные</option><option value="small">сначала мелкие</option><option value="old">сначала давно лежат</option><option value="new">сначала свежие</option><option value="cost">сначала дорогие</option><option value="place">по месту на складе</option></select></label>
+<div class="chips" id="s-view" style="margin:0" role="group" aria-label="Вид списка"><button data-v="tiles" class="on">Плитки</button><button data-v="table">Таблица</button></div>
+<button class="b sec sm" id="s-reset">Сбросить</button>
+</div>
+<p class="mute" id="s-count" style="margin:12px 0" aria-live="polite"></p>
+<div id="s-tiles" class="pcs"></div>
+<div class="scroll" id="s-tablewrap" hidden><table id="s-table"></table></div></div>
+</section>
+
+<section id="t-ask">
+<h2>Ассистент по каталогу</h2>
+<p class="lead">Отвечает только по прайсу и правилам KSM. Если ответа в базе нет, пишет «уточню у менеджера». Цены, сроки, наличие и скидки не выдумывает.</p>
+<div class="card"><div class="chat" id="chat"><div class="msg a">Здравствуйте! Спросите цену товара или стоимость по размерам.</div></div>
+<div class="row"><input id="a-q" aria-label="Вопрос ассистенту" style="flex:1" placeholder="Например: сколько стоит стекло 6 мм прозрачное 1200×1800?"><button class="b" id="a-go">Спросить</button></div>
+<p class="mute" style="margin:10px 0 0">Примеры: <a href="#" class="ex">Почём калёное стекло серое?</a> · <a href="#" class="ex">Нужно зеркало 4 мм, лист 3210 × 2250 размером 700×1500 мм</a> · <a href="#" class="ex">Сделайте скидку 10 процентов</a> · <a href="#" class="ex">Сколько стоит пескоструй на зеркало?</a> · <a href="#" class="ex">Вы установите зеркало?</a></p></div>
+<div class="card"><h3>Ответы на файл вопросов</h3><p class="mute" style="margin:0 0 10px">Файл вопросов загружается на вкладке «Файлы».</p><button class="b sec" id="a-file">Показать ответы</button><div class="scroll" style="margin-top:10px"><table id="a-table"></table></div></div>
+</section>
+
+<section id="t-rem">
+<h2>Кому напомнить</h2>
+<p class="lead">25 заявок, по которым клиент скорее всего закажет снова в ближайшие 60 дней. Напротив каждой видно, почему программа его выбрала.</p>
+<div class="card"><h3>Ответить сегодня: новые заявки и задачи</h3><p class="mute" style="margin:0 0 10px">Незакрытые задачи на сегодня и просроченные. Заявки из мессенджеров и введённые вручную попадают сюда сами.</p><div class="scroll" style="max-height:300px"><table id="r-todo"></table></div></div>
+<div class="card"><h3>Кому напомнить о себе: 25 заявок из истории</h3><p class="mute" id="r-note" style="margin:0 0 10px"></p><div class="scroll"><table id="r-table"></table></div></div>
+<div class="card"><h3>Что сильнее всего влияет на возврат клиента</h3><table id="r-w"></table><p class="mute" style="margin:8px 0 0">Плюс: с этим признаком клиенты возвращаются чаще. Минус: реже. Программа вывела это из истории заявок.</p></div>
+</section>
+
+<section id="t-ord">
+<h2>Заказы</h2>
+<p class="lead">Сколько стоит заказ и сколько стекла в каждой позиции. Программа считает по правилам KSM: площадь, кромка, тех вырез, фурнитура.</p>
+<div class="card"><h3>Посчитать позицию заказа</h3><div class="row">
+<label style="flex:1;min-width:220px">Материал<select id="o-mat"></select></label>
+<label>Высота, мм<input type="number" id="o-h" min="1" value="1316"></label>
+<label>Ширина, мм<input type="number" id="o-w" min="1" value="1124"></label>
+<label>Экземпляров<input type="number" id="o-n" min="1" value="4"></label>
+<label>Тех вырезов<input type="number" id="o-cut" min="0" value="0"></label>
+<label class="chk"><input type="checkbox" id="o-edge" checked>обработка кромки</label>
+<button class="b" id="o-go">Посчитать</button></div><div class="err" id="o-err" role="alert"></div><div id="o-out"></div></div>
+<div class="card"><div class="ph"><h3>Образцы заказов</h3><span class="mute" id="o-sum"></span></div>
+<div class="row sf" style="margin-bottom:10px"><label style="flex:1;max-width:340px">Поиск<input id="o-q" placeholder="Номер заказа, заказчик или менеджер" autocomplete="off"></label></div>
+<div class="scroll" style="max-height:340px"><table id="o-table"></table></div>
+<div id="o-card"></div></div>
+</section>
+
+<section id="t-deals">
+<div class="ph"><div><h2>Сделки</h2>
+<p class="lead">Одна доска: ваши сделки и заявки из файла вместе. Перетащите карточку в другую колонку, чтобы сменить этап.</p></div>
+<button class="b" id="d-new">+ Сделка</button></div>
+<div class="tools"><span id="d-tools"><button class="b sec sm" id="d-seed">Взять 25 заявок из напоминаний</button> <label class="b sec sm" style="display:inline-flex">Загрузить сделки из файла CSV<input type="file" id="d-file" accept=".csv" style="display:none"></label></span>
+</div>
+<div class="card" style="padding:12px 14px"><div class="row sf">
+<label style="flex:1;min-width:190px">Клиент<input id="d-cli" placeholder="Номер или имя клиента" autocomplete="off"></label>
+<label>Менеджер<select id="d-man"></select></label>
+<label>Вид товара<select id="d-grp"><option value="">все виды</option></select></label>
+<label>Тип клиента<select id="d-typ"><option value="">все типы</option></select></label>
+<label>Период<select id="d-days"><option value="0">всё время</option><option value="30">последние 30 дней</option><option value="60">последние 60 дней</option><option value="90">последние 90 дней</option></select></label>
+<button class="b sec sm" id="d-reset">Сбросить</button>
+</div><p class="mute" id="d-count" style="margin:10px 0 0" aria-live="polite"></p></div>
+<div class="board" id="d-board"></div>
+<p class="mute" id="d-note" style="margin:10px 0 0"></p>
+</section>
+
+<section id="t-cal">
+<div class="ph"><div><h2>Календарь</h2>
+<p class="lead">Звонки, встречи и напоминания по дням. Нажмите на день, чтобы добавить задачу. Нажмите на задачу, чтобы отметить её выполненной.</p></div>
+<button class="b" id="k-new">+ Задача</button></div>
+<div class="tools"><button class="b sec sm" id="k-prev" aria-label="Предыдущий месяц"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg></button><b id="k-title" style="min-width:150px;text-align:center;font-size:16px"></b><button class="b sec sm" id="k-next" aria-label="Следующий месяц"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button><button class="b sec sm" id="k-today">Сегодня</button><span class="mute" id="k-sum" style="margin-left:auto"></span></div>
+<div class="cal" id="k-grid"></div>
+<div class="card" style="margin-top:14px"><h3>Журнал звонков</h3><div class="scroll"><table id="k-calls"></table></div></div>
+</section>
+
+<section id="t-cli">
+<div id="c-list">
+<div class="ph"><div><h2>Клиенты</h2>
+<p class="lead">Кто из клиентов принесёт больше всего денег в ближайшие 60 дней и что с каждым делать. Нажмите на клиента, чтобы открыть его карточку.</p></div><button class="b" data-go="rem">Кому напомнить</button></div>
+<div class="card"><h3>Воронка: заявка → продажа → повторный заказ</h3><div class="scroll"><table id="c-fun"></table></div>
+<p class="mute" style="margin:8px 0 0">Видно, на каком шаге и в каком канале теряются клиенты.</p></div>
+<div class="card"><div class="chips" id="c-chips"></div>
+<div class="row" style="margin-bottom:10px"><input id="c-find" aria-label="Поиск по клиентам" placeholder="Найти: номер, тип клиента, менеджер" style="flex:1;max-width:340px"><span class="mute" id="c-note" style="padding-bottom:10px"></span></div>
+<div class="scroll"><table id="c-table"></table></div>
+<p class="mute" style="margin:10px 0 0">Ценность на 60 дней = вероятность, что клиент закажет снова × доля его заявок, которые заканчиваются продажей × его средний чек. Если у клиента мало заявок, его чек и доля продаж подтягиваются к средним по компании, чтобы один крупный заказ не искажал оценку. Это оценка, а не обещание.</p></div>
+</div>
+<div id="c-rec" style="display:none"></div>
+</section>
+
+<section id="t-rep">
+<div class="ph"><div><h2>Отчёты</h2>
+<p class="lead">Сколько продано и кем: по менеджерам, видам товара, каналам и типам клиентов. Ниже склад по видам стекла.</p></div></div>
+<div class="tools"><label style="flex-direction:row;align-items:center;gap:6px">Период<select id="rp-days"><option value="0">всё время</option><option value="30">последние 30 дней</option><option value="60">последние 60 дней</option><option value="90">последние 90 дней</option></select></label>
+<label style="flex-direction:row;align-items:center;gap:6px">Менеджер<select id="rp-man"><option value="">все менеджеры</option></select></label>
+<span class="mute" id="rp-note"></span></div>
+<div class="kpis" id="rp-kpis"></div>
+<div id="rp-out"></div>
+</section>
+
+<section id="t-man">
+<h2>Проверка менеджеров</h2>
+<p class="lead">Как работает каждый менеджер по файлу заявок. Зелёным отмечено лучшее значение в столбце, красным худшее.</p>
+<div class="card"><h3>Главное</h3><ul class="notes" id="m-notes"></ul></div>
+<div class="card"><div class="scroll"><table id="m-table"></table></div>
+<p class="mute" style="margin:10px 0 0">Конверсия: доля заявок, которые закончились продажей. Вернулись: доля заявок, после которых клиент пришёл снова в течение 60 дней. Повторные обращения: доля заявок от клиентов, у которых уже были заявки раньше.</p></div>
+<div class="card"><h3>Ответы менеджеров клиентам: проверка цены</h3><p class="mute" id="d-sum" style="margin:0 0 8px"></p><div class="scroll"><table id="d-table"></table></div></div>
+</section>
+
+<section id="t-sale">
+<h2>Продажа остатков</h2>
+<p class="lead">Остатки, которые не пригодились в заказах, можно продать. Программа готовит объявление с ценой и подбирает организации, которым его предложить.</p>
+<div id="sale-out"><div class="card mute">Считаю, это занимает до 20 секунд…</div></div>
+<div class="card"><h3>Организации, которым можно предложить остатки</h3><p class="mute" style="margin:0 0 8px">Только организации из открытых источников (карточки 2ГИС). Оценка: насколько вероятно, что купят.</p><div class="scroll"><table id="b-table"></table></div></div>
+</section>
+
+<section id="t-chan">
+<h2>Мессенджеры</h2>
+<p class="lead">Сообщения клиентов из мессенджеров попадают во «Входящие заявки». Чтобы включить канал, вставьте его токен и нажмите «Сохранить».</p>
+<div class="card"><label class="chk" style="padding:0"><input type="checkbox" id="ch-auto">Отвечать клиенту автоматически по прайсу</label>
+<p class="mute" style="margin:6px 0 0">Ответ готовит ассистент по каталогу: цену он берёт только из прайса, на остальные вопросы отвечает «уточню у менеджера». Заявка в любом случае попадает к менеджеру.</p></div>
+<div id="ch-list"></div>
+<div class="card"><h3>Адрес для WhatsApp и Instagram</h3>
+<p class="mute" style="margin:0 0 8px">WhatsApp и Instagram сами присылают сообщения на адрес программы, поэтому у компьютера должен быть адрес в интернете (например, через туннель). В кабинете Meta укажите:</p>
+<p style="margin:0 0 6px">Адрес (Callback URL): <code>https://ваш-адрес-в-интернете/hook/meta</code></p>
+<p style="margin:0">Слово проверки (Verify Token): <code id="ch-verify"></code></p>
+<p class="mute" style="margin:8px 0 0">Каждое сообщение проверяется подписью Meta: чужой запрос на этот адрес программа не примет. Telegram адрес в интернете не нужен.</p></div>
+</section>
+
+<section id="t-files">
+<h2>Файлы</h2>
+<p class="lead">Сейчас загружены учебные данные. Замените их своими: файл CSV в кодировке UTF-8 с теми же колонками.</p>
+<div class="card"><h3>Рабочие данные</h3><table id="f-table"></table>
+<p style="margin:12px 0 0"><button class="b sec" id="f-reset">Вернуть учебные данные</button></p></div>
+<div class="card"><h3>Полный прогон на новом наборе</h3>
+<p class="mute" style="margin:0 0 8px">Загрузите пять файлов набора. Программа создаст solution.csv, sale_cards.csv, answers.csv, picks.csv и verdicts.csv в папке closed_run.</p>
+<table id="cl-table"></table>
+<p style="margin:12px 0 0"><button class="b" id="cl-go">Запустить прогон</button></p>
+<div id="cl-out"></div></div>
+</section>
+
+</main>
+</div>
+<button class="b" id="h-fab"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true" data-fill><path d="M8 1.5l1.6 4.9 4.9 1.6-4.9 1.6L8 14.5l-1.6-4.9L1.5 8l4.9-1.6z"/></svg>Помощник</button>
+<div id="busy" aria-hidden="true"></div>
+<div id="net" role="alert" hidden><span>Программа не отвечает. Проверьте, что она запущена.</span><button class="b sm" id="net-go">Повторить</button></div>
+<div id="modal"><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="md-title"><h3 id="md-title"></h3><div id="md-body"></div><div class="err" id="md-err" role="alert" style="margin:0 0 10px"></div><p style="margin:0"><button class="b" id="md-ok">Сохранить</button> <button class="b sec" id="md-no">Отмена</button></p></div></div>
+<div id="helper" role="complementary" aria-label="Помощник"><div class="hh"><b><svg class="ic" viewBox="0 0 16 16" aria-hidden="true" data-fill><path d="M8 1.5l1.6 4.9 4.9 1.6-4.9 1.6L8 14.5l-1.6-4.9L1.5 8l4.9-1.6z"/></svg>Помощник</b><button id="h-close" aria-label="Закрыть"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>
+<div class="hb"><div class="tip" id="h-tip"></div><div class="qa" id="h-qa"></div><div class="chat" id="h-chat"></div></div>
+<div class="hf"><input id="h-q" aria-label="Вопрос помощнику" style="flex:1" placeholder="Цена, размер или номер клиента"><button class="b" id="h-go">→</button></div></div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=x=>x==null?'—':Number(x).toLocaleString('ru-RU');
+const dec=x=>String(x).replace('.',',');
+// Запрос к программе: полоса загрузки сверху, кнопка не нажимается дважды, при сбое связи появляется «Повторить».
+let PEND=0,LASTBTN=null;
+document.addEventListener('click',e=>{LASTBTN=e.target.closest('button.b')},true);
+async function api(path,body,quiet){
+  const btn=body!==undefined&&LASTBTN&&!LASTBTN.disabled&&LASTBTN.id!=='net-go'?LASTBTN:null;LASTBTN=null;
+  if(btn){btn.disabled=true;btn.setAttribute('aria-busy','true')}
+  if(!quiet)$('busy').classList.toggle('on',++PEND>0);
+  try{
+    const r=await fetch(path,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const j=await r.json();$('net').hidden=true;return j;
+  }catch(e){if(!quiet)$('net').hidden=false;return {error:'Программа не отвечает. Проверьте, что она запущена.'}}
+  finally{if(!quiet)$('busy').classList.toggle('on',--PEND>0);if(btn){btn.disabled=false;btn.removeAttribute('aria-busy')}}
+}
+const NAV=[['',[['home','Главная']]],['Продажи',[['query','Запрос клиента'],['ord','Заказы'],['deals','Сделки'],['cal','Календарь'],['cli','Клиенты'],['rem','Напоминания'],['ask','Ассистент по каталогу']]],['Склад',[['cut','Раскрой заказов'],['stock','Остатки'],['sale','Продажа остатков']]],['Контроль',[['rep','Отчёты'],['man','Менеджеры']]],['Данные',[['chan','Мессенджеры'],['files','Файлы']]]];
+const ICO={cal:'M2 4h12v10H2zM2 7h12M5 2v3M11 2v3',deals:'M2 3h3v10H2zM6.5 3h3v7h-3zM11 3h3v5h-3z',home:'M2 8l6-5 6 5v6H9v-4H7v4H2z',query:'M11 7a4 4 0 11-8 0 4 4 0 018 0zM10 10l4 4',cli:'M11 5a3 3 0 11-6 0 3 3 0 016 0zM2 14c0-3 3-5 6-5s6 2 6 5',rem:'M4 11V7a4 4 0 018 0v4l1 1H3zM7 14h2',ask:'M2 3h12v8H7l-3 3v-3H2z',cut:'M2 2h12v12H2zM2 8h12M8 2v12',stock:'M2 5l6-3 6 3v6l-6 3-6-3zM2 5l6 3 6-3M8 8v6',sale:'M2 2h6l6 6-6 6-6-6zM5 5h.01',man:'M2 14V8M6 14V4M10 14V9M14 14V2',files:'M2 4h4l1 2h7v7H2z',chan:'M2 3h9v6H6l-2 2V9H2zM13 6h1v6h-1v2l-2-2H8',rep:'M3 2h7l3 3v9H3zM10 2v3h3M5.5 12V9M8 12V7M10.5 12v-2',ord:'M4 2h8v12H4zM6 5h4M6 8h4M6 11h2'};
+const TABS=NAV.flatMap(g=>g[1]);let TAB='home';
+const LOADERS={ord:loadOrd,rep:loadRep,chan:loadChan,query:loadInbox,home:loadHome,cut:loadCut,stock:loadStock,deals:loadDeals,cal:loadCal,rem:loadRem,cli:loadCli,man:loadMan,sale:loadSale,files:loadFiles};
+function show(t){
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='t-'+t));
+  document.querySelectorAll('nav button').forEach(b=>{const on=b.dataset.t===t;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  window.scrollTo(0,0);TAB=t;drawTip();
+  if(LOADERS[t])LOADERS[t]();
+}
+$('nav').innerHTML=NAV.map(([g,items])=>(g?`<div class="grp">${g}</div>`:'')+items.map(([t,n])=>`<button data-t="${t}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="${ICO[t]}"/></svg>${n}<span class="badge" data-badge="${t}"></span></button>`).join('')).join('');
+$('nav').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.t)};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)show(b.dataset.go)});
+
+let STATE={materials:[]};
+async function init(){
+  STATE=await api('/api/state');
+  const opts=(STATE.materials||[]).map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('');
+  $('q-mat').innerHTML=opts;$('s-mat').innerHTML=opts;
+  $('s-filter').innerHTML='<option value="">все материалы</option>'+opts;
+  show('home');loadInbox(true);
+}
+
+// ---- главная
+let homeTimer=null;
+async function loadHome(){
+  clearTimeout(homeTimer);
+  const [h,ib,crm]=await Promise.all([api('/api/home'),api('/api/inbox',undefined,true),api('/api/crm',undefined,true)]);if(h.error)return;
+  const c=h.cut,f=h.free;const sk=w=>`<b class="sk" style="width:${w}ch" aria-label="идёт расчёт"></b>`;
+  const share=c?Math.round(1000*c.from_stock/c.parts)/10:0;
+  $('h-hero').innerHTML=`<div class="hl">
+    <h3>Нового стекла можно не резать</h3>
+    <p class="hn">${c?`${num(c.money)} тг`:sk(9)}</p>
+    <p class="hs">${c?`${c.from_stock} из ${c.parts} деталей текущих заказов выходят из остатков. Закрыто ${dec(c.share)} % площади.`:'Идёт расчёт раскроя, это занимает до минуты.'}</p>
+    <div class="split" role="img" aria-label="${c?`Из остатков ${c.from_stock} деталей, из нового листа ${c.parts-c.from_stock}`:'идёт расчёт'}"><i style="width:${c?share:0}%"></i></div>
+    <div class="legend"><span><i class="d1"></i>из остатков: ${c?c.from_stock:'—'}</span><span><i class="d2"></i>из нового листа: ${c?c.parts-c.from_stock:'—'}</span></div>
+    <button class="b" data-go="cut">Открыть раскрой</button></div>
+  <dl class="hr">
+    <div><dt>Остатков пошло в дело</dt><dd>${c?`${c.remnants_used} из ${c.remnants_total}`:sk(6)}</dd></div>
+    <div><dt>Можно выручить за лишние остатки</dt><dd>${f?`${num(f.price)} тг`:sk(7)}</dd></div>
+    <div><dt>Стекла на складе по цене нового</dt><dd>${num(h.stock.value)} тг</dd></div>
+  </dl>`;
+  const open=((crm&&crm.tasks)||[]).filter(t=>!t.done&&t.date<=crm.today).length;
+  const row=(go,n,title,note,hot)=>`<button data-go="${go}"><b class="${hot?'hot':''}">${n}</b><span><strong>${title}</strong>${note}</span><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>`;
+  $('h-todo').innerHTML=
+    row('query',(ib&&ib.new)||0,'Новые заявки клиентов','Из мессенджеров и введённые вручную',ib&&ib.new>0)
+   +row('rem',open,'Задачи на сегодня','Ответить, позвонить, напомнить',open>0)
+   +row('rem',25,'Клиенты, которым стоит напомнить','Скорее всего закажут снова за 60 дней')
+   +row('man',`${h.dialogs.errors} из ${h.dialogs.n}`,'Ответы менеджеров с неверной ценой',esc(h.note),h.dialogs.errors>0)
+   +row('stock',num(h.stock.n),'Остатков на складе','Найти кусок по размеру, материалу и ячейке')
+   +row('sale',f?f.n:'—','Лишние остатки на продажу','Объявления с ценой и списком покупателей');
+  const bm=c?[...c.by_material].sort((x,y)=>y.money-x.money):[];const mx=Math.max(1,...bm.map(m=>m.money));
+  $('h-mats').innerHTML=bm.length?bm.map(m=>`<div><span>${esc(m.material)}</span><i><u style="width:${Math.round(100*m.money/mx)}%"></u></i><b>${num(m.money)} тг</b><em>${m.from_stock} из ${m.parts}</em></div>`).join(''):'<p class="mute" style="margin:0">Появится после расчёта раскроя.</p>';
+  if(!h.ready)homeTimer=setTimeout(()=>{if($('t-home').classList.contains('on'))loadHome()},2000);
+}
+
+// ---- входящие заявки: из мессенджеров и введённые вручную
+let INBOX=[],FROM_INBOX=false,TESTN=0;
+const TESTS=[['WhatsApp','Мебельная мастерская','Здравствуйте! Нужно зеркало 4 мм 600 на 400, есть в наличии?'],['Telegram','Дизайн-студия','Сколько стоит стекло 6 мм прозрачное 1200х800?'],['Instagram','Клиент из Instagram','Нужно калёное стекло 6 мм 1200 на 1200'],['WhatsApp','Клиент из WhatsApp','Добрый день, вы работаете в воскресенье?']];
+async function loadInbox(quiet){
+  const r=await api('/api/inbox',undefined,quiet);if(r.error)return;
+  const seen=new Set(INBOX.map(x=>x.id)),first=!INBOX.length;INBOX=r.rows||[];
+  document.querySelectorAll('[data-badge=query]').forEach(b=>b.textContent=r.new||'');
+  $('q-new').textContent=r.new?`новых: ${r.new}`:'';$('q-new').style.display=r.new?'':'none';
+  $('q-in').innerHTML=INBOX.length?'<tr><th>Когда</th><th>Откуда</th><th>Клиент</th><th>Заявка</th><th class="n">Сумма, тг</th><th>Статус</th><th></th></tr>'+
+  INBOX.map(x=>`<tr class="${!first&&!seen.has(x.id)?'fresh':''}"><td>${esc(x.date.slice(5))} ${esc(x.time)}</td><td><span class="tag${x.source==='Вручную'?' gray':''}">${esc(x.source)}</span></td><td><b>${esc(x.client)}</b></td>
+  <td>${x.material_id?`${esc(x.material)} ${x.length}×${x.width} мм`:''}${x.text?`<div class="mute">${esc(x.text)}</div>`:''}</td><td class="n">${x.sum?num(x.sum):'—'}</td>
+  <td>${x.status==='новая'?'<span class="tag bad">новая</span>':'<span class="tag gray">обработана</span>'}</td>
+  <td>${x.material_id&&x.length?`<button class="b sec sm" data-inq="${esc(x.id)}">Проверить</button>`:`<button class="b sec sm" data-inask="${esc(x.id)}">Ответить</button>`}</td></tr>`).join('')
+  :'<tr><td class="mute">Заявок пока нет. Нажмите «Тестовая заявка из мессенджера» или проверьте заявку вручную ниже.</td></tr>';
+}
+$('q-in').onclick=async e=>{
+  const b=e.target.closest('button');if(!b)return;const id=b.dataset.inq||b.dataset.inask;const x=INBOX.find(i=>i.id===id);if(!x)return;
+  await api('/api/inbox/done',{id});
+  if(b.dataset.inq){$('q-cli').value=x.client;$('q-mat').value=x.material_id;$('q-l').value=x.length;$('q-w').value=x.width;FROM_INBOX=true;$('q-go').click()}
+  else{loadInbox();helper(true);hask(x.text)}
+};
+$('q-test').onclick=async()=>{const [source,client,text]=TESTS[TESTN++%TESTS.length];const r=await api('/api/inbox/add',{source,client,text});if(r.error){alert(r.error);return}CRM=null;loadInbox()};
+setInterval(()=>loadInbox(true),10000);
+
+$('q-go').onclick=async()=>{
+  $('q-err').textContent='';$('q-out').innerHTML='<div class="card mute">Проверяю склад…</div>';
+  const fromInbox=FROM_INBOX;FROM_INBOX=false;
+  const q={material_id:$('q-mat').value,length:$('q-l').value,width:$('q-w').value};
+  const r=await api('/api/query',{...q,premium:$('q-prem').checked});
+  if(r.error){$('q-err').textContent=r.error;$('q-out').innerHTML='';return}
+  if(!fromInbox){await api('/api/inbox/add',{source:'Вручную',client:$('q-cli').value,...q});CRM=null}
+  loadInbox(true);
+  const o=r.options[0];
+  let h=`<div class="step ${o?'ok':'no-fit'}"><div class="no">1</div><div><h3>Склад</h3>
+  <p class="big">${o?`Остаток есть: ${esc(o.remnant_id)}, ${esc(o.place)}`:'Подходящего остатка нет: резать из нового листа'}</p>
+  <p style="margin:0">${esc(r.verdict)}</p></div></div>`;
+  if(r.options.length){
+    h+=`<div class="card"><h3>Какие остатки подходят</h3><p class="mute" style="margin:0 0 10px">Первый даёт меньше всего отхода. Зелёным показано, где вырезать деталь.</p><div class="grid">`+r.options.map((x,i)=>`<div class="rem ${i==0?'first':''}">
+    <b>${esc(x.remnant_id)}</b> · ${esc(x.size)} мм ${i==0?'<span class="tag">лучший</span>':''} ${x.defect?'<span class="tag bad">дефект</span>':''}
+    ${x.svg}<div><b>${esc(x.place)}</b></div><div class="mute">после реза останется ${dec(x.waste_m2)} м² · лежит ${esc(x.age)} дн.</div>
+    <button class="b sec sm" style="margin-top:8px" data-rem="${esc(x.remnant_id)}" onclick="useRem(this.dataset.rem)">Вырезали, убрать со склада</button></div>`).join('')+`</div></div>`;
+  }
+  h+=`<div class="step"><div class="no">2</div><div><h3>Цена</h3><div class="money3">
+  <div><b>${num(r.cost_new)} тг</b><span>стоимость детали ${esc(r.size)} мм (${dec(r.area)} м²)</span></div>
+  <div><b style="color:var(--acc)">${num(r.saving)} тг</b><span>${o?'экономия: новый лист не режем':'экономии нет: остатка нет'}</span></div></div>
+  <p class="mute" style="margin:0">Цена за м² взята из прайса KSM, площадь и стоимость посчитаны программой.</p></div></div>`;
+  h+=`<div class="step"><div class="no">3</div><div><h3>Ответ клиенту</h3><div class="reply" id="q-reply">${esc(r.reply)}</div>
+  <p class="mute" style="margin:8px 0 0"><button class="b sec sm" onclick="copy('q-reply',this)">Скопировать</button> Ассистент называет только то, что есть в базе знаний. Расчёт предварительный: окончательную цену подтверждает менеджер.</p></div></div>`;
+  h+=`<div class="step"><div class="no">4</div><div><h3>Кому напомнить</h3>`;
+  if(r.remind.length){
+    h+=`<p style="margin:0 0 8px">Прошлые клиенты, которые брали «${esc(r.group)}» и скорее всего закажут снова. ${o?'Им можно предложить этот остаток.':''}</p>
+    <table><tr><th>Клиент</th><th>Кто это</th><th>Менеджер</th><th class="n">Заявок раньше</th><th class="n">Закажет снова</th><th>Почему выбран</th></tr>`+
+    r.remind.map(c=>`<tr><td><b>${esc(c.client_id)}</b></td><td>${esc(c.type)}</td><td>${esc(c.manager)}</td><td class="n">${esc(c.past)}</td><td class="n">${c.prob} %</td><td>${esc(c.why.join(', '))}</td></tr>`).join('')+`</table>
+    <p class="mute" style="margin:12px 0 4px">Готовый текст напоминания${r.offer?` (цена остатка ${r.offer.pct} % от нового куска)`:''}:</p><div class="reply" id="q-msg">${esc(r.message)}</div>
+    <p style="margin:8px 0 0"><button class="b sec sm" onclick="copy('q-msg',this)">Скопировать</button></p>`;
+  }else h+='<p class="mute" style="margin:0">В истории заявок нет клиентов по этой группе товара.</p>';
+  h+='</div></div>';
+  $('q-out').innerHTML=h;
+};
+function copy(id,btn){navigator.clipboard.writeText($(id).textContent);btn.textContent='Скопировано'}
+async function useRem(id){
+  if(!confirm('Убрать остаток '+id+' со склада? Его больше не будет в базе.'))return;
+  const r=await api('/api/stock/remove',{remnant_id:id});
+  if(r.error)alert(r.error);else $('q-go').click();
+}
+
+// ---- раскрой
+let CUTR=null;const CF={mat:'',src:'',q:''};
+async function loadCut(){
+  const r=await api('/api/cut',{});
+  if(r.error){$('c-out').innerHTML=`<div class="card err">${esc(r.error)}</div>`;return}
+  CUTR=r;const s=r.summary;
+  let h=`<div class="kpis"><div class="kpi money"><b>${num(s.money)} тг</b><span>нового стекла не пришлось резать</span></div>
+  <div class="kpi"><b>${s.from_stock} из ${s.parts}</b><span>деталей вырезается из остатков</span></div>
+  <div class="kpi"><b>${dec(s.share)} %</b><span>площади всех деталей закрыто остатками</span></div>
+  <div class="kpi"><b>${s.remnants_used} из ${s.remnants_total}</b><span>остатков пошло в дело</span></div></div>
+  <p><a href="download/solution.csv">Скачать раскрой файлом (solution.csv)</a></p>`;
+  h+=`<div class="card"><h3>Экономия по материалам</h3><table><tr><th>Материал</th><th class="n">Деталей</th><th class="n">Из остатков</th><th class="n">Площадь деталей, м²</th><th class="n">Закрыто остатками, м²</th><th class="n">Экономия, тг</th></tr>`+
+  s.by_material.map(m=>`<tr><td>${esc(m.material)}</td><td class="n">${m.parts}</td><td class="n">${m.from_stock}</td><td class="n">${num(m.area)}</td><td class="n">${num(m.cov)}</td><td class="n">${num(m.money)}</td></tr>`).join('')+
+  `<tr><td><b>Всего</b></td><td class="n"><b>${s.parts}</b></td><td class="n"><b>${s.from_stock}</b></td><td class="n"><b>${num(s.area_total)}</b></td><td class="n"><b>${num(s.area_cov)}</b></td><td class="n"><b>${num(s.money)}</b></td></tr></table></div>`;
+  const mats=[...new Set(r.table.map(t=>t.material))].sort((a,b)=>a.localeCompare(b,'ru',{numeric:true}));
+  h+=`<div class="card" style="padding:12px 14px"><div class="row sf">
+  <label style="flex:1;min-width:200px">Поиск<input id="cf-q" placeholder="Номер детали, заказа, остатка или ячейка" autocomplete="off"></label>
+  <label>Материал<select id="cf-mat"><option value="">все материалы</option>${opt(mats,CF.mat)}</select></label>
+  <label>Откуда резать<select id="cf-src"><option value="">всё</option><option value="stock">из остатков</option><option value="new">из нового листа</option></select></label>
+  <button class="b sec sm" id="cf-reset">Сбросить</button></div>
+  <p class="mute" id="cf-count" style="margin:10px 0 0" aria-live="polite"></p></div>
+  <div class="card"><h3>Схемы: как резать каждый остаток</h3><p class="mute" style="margin:0 0 10px">Зелёные прямоугольники: детали с номером и размером в мм. Светлое поле: что останется от остатка.</p><div class="scroll" style="max-height:620px"><div class="grid" id="cf-grid" style="grid-template-columns:repeat(auto-fill,minmax(330px,1fr));margin-bottom:14px"></div></div></div>
+  <div class="card"><h3>Все детали: откуда резать</h3><div class="scroll"><table id="cf-table"></table></div></div>`;
+  $('c-out').innerHTML=h;
+  $('cf-q').value=CF.q;$('cf-src').value=CF.src;
+  const sync=()=>{CF.q=$('cf-q').value.trim();CF.mat=$('cf-mat').value;CF.src=$('cf-src').value;drawCut()};
+  $('cf-q').oninput=sync;$('cf-mat').onchange=sync;$('cf-src').onchange=sync;
+  $('cf-reset').onclick=()=>{$('cf-q').value='';$('cf-mat').value='';$('cf-src').value='';sync()};
+  drawCut();
+}
+function drawCut(){
+  const r=CUTR;if(!r)return;const q=CF.q.toLowerCase();
+  const rows=r.table.filter(t=>(!CF.mat||t.material===CF.mat)&&(!CF.src||(t.remnant_id==='NEW')===(CF.src==='new'))
+    &&(!q||(t.part_id+' '+t.order+' '+t.remnant_id+' '+t.place+' '+t.size).toLowerCase().includes(q)));
+  const keep=new Set(rows.map(t=>t.remnant_id));
+  const used=CF.src==='new'?[]:r.used.filter(u=>(!CF.mat||u.material===CF.mat)&&(!q||keep.has(u.remnant_id)||(u.remnant_id+' '+u.place).toLowerCase().includes(q)));
+  const fromStock=rows.filter(t=>t.remnant_id!=='NEW').length;
+  $('cf-count').textContent=`Показано деталей: ${rows.length} из ${r.table.length}. Из остатков: ${fromStock}, из нового листа: ${rows.length-fromStock}. Схем остатков: ${used.length}.`;
+  $('cf-grid').innerHTML=used.length?used.map(u=>`<div class="rem"><b>${esc(u.remnant_id)}</b> · ${esc(u.material)} · ${esc(u.size)} мм${u.svg}<div><b>${esc(u.place)}</b></div><div class="mute">${esc(u.parts.join(', '))}</div></div>`).join('')
+    :'<div class="mute" style="padding:8px 2px">Под такие условия схем нет: эти детали режутся из нового листа или фильтр ничего не нашёл.</div>';
+  $('cf-table').innerHTML=rows.length?'<tr><th>Деталь</th><th>Заказ</th><th>Материал</th><th>Размер, мм</th><th>Откуда резать</th><th>Где лежит</th></tr>'+
+  rows.map(t=>`<tr><td>${esc(t.part_id)}</td><td>${esc(t.order)}</td><td>${esc(t.material)}</td><td>${esc(t.size)}</td><td>${t.remnant_id=='NEW'?'<span class="tag gray">новый лист</span>':'<span class="tag">остаток '+esc(t.remnant_id)+'</span>'}</td><td>${esc(t.place)}</td></tr>`).join('')
+    :'<tr><td class="mute">Под такие условия деталей нет. Измените фильтры или нажмите «Сбросить».</td></tr>';
+}
+
+// ---- склад: плитки и таблица, поиск, фильтры, сортировка
+let STOCK=[];
+const SF={q:'',mat:'',def:'',age:'',use:'',fl:0,fw:0,sort:'id',view:'tiles'};
+async function loadStock(){const r=await api('/api/stock');STOCK=r.rows||[];$('s-use').disabled=!r.cut_ready;if(!r.cut_ready)$('s-use').value='';sfSync()}
+// как выглядит материал: зеркало, серое, бронза, калёное, прозрачное
+const glassOf=m=>{const n=((m&&m.name)||'').toLowerCase().replace(/ё/g,'е');return n.includes('зеркал')?'mir':n.includes('сер')?'gry':n.includes('бронз')?'brz':(m&&m.tempered)||n.includes('кален')?'tmp':'clr'};
+const ageTag=d=>d>365?`<span class="tag bad">лежит ${d} дн.</span>`:d>180?`<span class="tag warn">лежит ${d} дн.</span>`:`<span class="tag gray">лежит ${d} дн.</span>`;
+function stockRows(){
+  const M=Object.fromEntries(STATE.materials.map(m=>[m.id,m]));const q=SF.q.toLowerCase();
+  const rows=STOCK.map(r=>{const l=+r['длина_мм']||0,w=+r['ширина_мм']||0,m=M[r.material_id];
+    return {r,id:r.remnant_id,l,w,area:l*w/1e6,age:+r['возраст_дней']||0,def:r['дефект']=='1',place:r['место']||'',m,name:m?m.name:r.material_id,cost:m?Math.round(l*w/1e6*m.price):0,used:r.used===true}})
+  .filter(x=>(!SF.mat||x.r.material_id===SF.mat)&&(!SF.def||x.def===(SF.def==='1'))
+    &&(!SF.age||(SF.age==='a'?x.age<=180:SF.age==='b'?x.age>180&&x.age<=365:x.age>365))
+    &&(!SF.use||x.used===(SF.use==='used'))
+    &&(!q||(x.id+' '+x.place+' '+x.name).toLowerCase().includes(q))
+    &&(!(SF.fl&&SF.fw)||(x.l>=Math.max(SF.fl,SF.fw)+10&&x.w>=Math.min(SF.fl,SF.fw)+10)));
+  const num2=s=>+String(s).replace(/\D/g,'')||0;
+  const by={id:(a,b)=>num2(a.id)-num2(b.id)||a.id.localeCompare(b.id),big:(a,b)=>b.area-a.area,small:(a,b)=>a.area-b.area,old:(a,b)=>b.age-a.age,new:(a,b)=>a.age-b.age,cost:(a,b)=>b.cost-a.cost,place:(a,b)=>a.place.localeCompare(b.place,'ru',{numeric:true})};
+  return rows.sort(by[SF.sort]||by.id);
+}
+function drawStock(){
+  const rows=stockRows();const maxL=Math.max(1,...STOCK.map(r=>+r['длина_мм']||0));
+  const area=rows.reduce((s,x)=>s+x.area,0),cost=rows.reduce((s,x)=>s+x.cost,0);
+  $('s-count').innerHTML=rows.length?`Показано <b>${rows.length}</b> из ${STOCK.length} · ${dec(area.toFixed(1))} м² · как новое стекло это ${num(cost)} тг`:'';
+  const empty='<div class="mute" style="padding:18px 4px">Под такие условия остатков нет. Измените фильтры или нажмите «Сбросить».</div>';
+  $('s-tiles').hidden=SF.view!=='tiles';$('s-tablewrap').hidden=SF.view!=='table';
+  if(SF.view==='tiles'){
+    $('s-tiles').innerHTML=rows.length?rows.map(x=>`<article class="pc${x.used?' used':''}">
+      <div class="stage"><div class="glass g-${glassOf(x.m)}" style="width:${Math.max(18,Math.round(100*x.l/maxL))}%;aspect-ratio:${x.l}/${Math.max(1,x.w)}">${x.def?'<svg class="crack" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 2l6 5-2 4 6 3-1 5 5 3"/></svg>':''}</div></div>
+      <div class="pm"><b>${esc(x.id)}</b><span class="sz">${x.l}×${x.w} мм</span></div>
+      <div class="pn">${esc(x.name)}</div>
+      <div class="pt">${x.def?'<span class="tag bad">дефект</span>':''}${ageTag(x.age)}${x.used?'<span class="tag">идёт в заказы</span>':''}</div>
+      <div class="pl"><span>${esc(x.place)||'место не указано'}</span><span>${num(x.cost)} тг</span></div>
+      <button class="b sec sm" data-del="${esc(x.id)}">Убрать со склада</button></article>`).join(''):empty;
+  }else{
+    const th=(k,t,n)=>`<th${n?' class="n"':''}><button class="thb" data-sort="${k}">${t}</button></th>`;
+    $('s-table').innerHTML=rows.length?'<tr>'+th('id','Номер')+'<th>Материал</th>'+th('big','Размер, мм',1)+th('big','Площадь, м²',1)+th('old','Лежит, дней',1)+'<th>Дефект</th>'+th('place','Где лежит')+th('cost','Как новое, тг',1)+'<th></th></tr>'+
+    rows.map(x=>`<tr><td><b>${esc(x.id)}</b></td><td><span class="sw g-${glassOf(x.m)}"></span>${esc(x.name)}</td><td class="n">${x.l}×${x.w}</td><td class="n">${dec(x.area.toFixed(2))}</td><td class="n">${x.age}</td><td>${x.def?'<span class="tag bad">есть</span>':''}</td><td>${esc(x.place)}${x.used?' <span class="tag">в заказах</span>':''}</td><td class="n">${num(x.cost)}</td><td><button class="x" data-del="${esc(x.id)}">убрать</button></td></tr>`).join(''):`<tr><td>${empty}</td></tr>`;
+  }
+}
+const sfSync=()=>{SF.q=$('s-q').value.trim();SF.mat=$('s-filter').value;SF.def=$('s-fdef').value;SF.age=$('s-age').value;SF.use=$('s-use').value;SF.fl=+$('s-fl').value||0;SF.fw=+$('s-fw').value||0;SF.sort=$('s-sort').value;drawStock()};
+['s-q','s-fl','s-fw'].forEach(i=>$(i).oninput=sfSync);['s-filter','s-fdef','s-age','s-use','s-sort'].forEach(i=>$(i).onchange=sfSync);
+$('s-view').onclick=e=>{const b=e.target.closest('button');if(!b)return;SF.view=b.dataset.v;[...$('s-view').children].forEach(x=>x.classList.toggle('on',x===b));drawStock()};
+$('s-reset').onclick=()=>{['s-q','s-fl','s-fw'].forEach(i=>$(i).value='');['s-filter','s-fdef','s-age','s-use'].forEach(i=>$(i).value='');$('s-sort').value='id';sfSync()};
+$('s-table').onclick=e=>{const t=e.target.closest('[data-sort]');if(t){$('s-sort').value=t.dataset.sort;sfSync()}};
+document.addEventListener('click',e=>{const b=e.target.closest('#t-stock [data-del]');if(b)delRem(b.dataset.del)});
+async function delRem(id){if(!confirm('Убрать остаток '+id+' со склада?'))return;await api('/api/stock/remove',{remnant_id:id});loadStock()}
+$('s-add').onclick=async()=>{
+  $('s-err').textContent='';
+  const r=await api('/api/stock/add',{material_id:$('s-mat').value,length:$('s-l').value,width:$('s-w').value,place:$('s-place').value,defect:$('s-def').checked});
+  if(r.error){$('s-err').textContent=r.error;return}
+  $('s-err').innerHTML=`<span style="color:var(--acc)">Добавлен остаток ${esc(r.row.remnant_id)}.</span>`;
+  $('s-l').value='';$('s-w').value='';$('s-place').value='';$('s-def').checked=false;loadStock();
+};
+
+// ---- ассистент
+const KIND={manager:'нет в базе: передано менеджеру',rule:'правило работы KSM',price:'цена из прайса',compute:'расчёт по прайсу',hardware:'цена из прайса'};
+async function ask(q){
+  if(!q.trim())return;
+  $('chat').insertAdjacentHTML('beforeend',`<div class="msg q">${esc(q)}</div>`);$('a-q').value='';
+  const r=await api('/api/ask',{q});
+  $('chat').insertAdjacentHTML('beforeend',`<div class="msg a">${esc(r.answer||r.error)}<small>${esc(KIND[r.kind]||'')}</small></div>`);
+  $('chat').scrollTop=1e6;
+}
+$('a-go').onclick=()=>ask($('a-q').value);
+$('a-q').onkeydown=e=>{if(e.key==='Enter')ask($('a-q').value)};
+document.querySelectorAll('.ex').forEach(a=>a.onclick=e=>{e.preventDefault();ask(a.textContent)});
+$('a-file').onclick=async()=>{
+  const r=await api('/api/questions');
+  $('a-table').innerHTML='<tr><th>№</th><th>Вопрос клиента</th><th>Ответ ассистента</th></tr>'+(r.rows||[]).map(x=>`<tr><td>${esc(x.id)}</td><td>${esc(x.q)}</td><td>${esc(x.a)}</td></tr>`).join('');
+};
+
+// ---- напоминания
+async function loadTodo(){
+  const c=await getCrm(true);const open=(c.tasks||[]).filter(t=>!t.done&&t.date<=c.today).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
+  $('r-todo').innerHTML=open.length?'<tr><th>Когда</th><th>Клиент</th><th>Что сделать</th><th></th></tr>'+open.map(t=>`<tr><td>${esc(t.date.slice(5))} ${esc(t.time||'')}${t.date<c.today?' <span class="tag bad">просрочено</span>':''}</td><td><b>${esc(t.client)}</b></td><td>${esc(t.kind)}: ${esc(t.text)}</td><td><button class="b sec sm" data-done="${esc(t.id)}">Сделано</button></td></tr>`).join('')
+  :'<tr><td class="mute">На сегодня задач нет.</td></tr>';
+}
+$('r-todo').onclick=async e=>{const b=e.target.closest('[data-done]');if(!b)return;await api('/api/crm/task',{id:b.dataset.done,done:true});loadTodo()};
+async function loadRem(){
+  loadTodo();
+  const r=await api('/api/reminders');$('r-note').textContent=r.note||'';
+  $('r-table').innerHTML='<tr><th>Заявка</th><th>Клиент</th><th>Кто это</th><th>Что брал</th><th>Менеджер</th><th class="n">Заявок раньше</th><th class="n">Дней с контакта</th><th class="n">Закажет снова</th><th>Почему выбран</th></tr>'+
+  (r.rows||[]).map(x=>`<tr><td>${esc(x.app_id)}</td><td><b>${esc(x.client_id)}</b></td><td>${esc(x.type)}</td><td>${esc(x.group)}</td><td>${esc(x.manager)}</td><td class="n">${esc(x.past)}</td><td class="n">${esc(x.days)}</td><td class="n">${x.prob} %</td><td>${esc(x.why.join(', '))}</td></tr>`).join('');
+  $('r-w').innerHTML='<tr><th>Признак</th><th class="n">Влияние</th></tr>'+(r.weights||[]).map(w=>`<tr><td>${esc(w.k)}</td><td class="n" style="color:${w.w>0?'var(--acc)':'var(--bad)'}">${w.w>0?'+':'−'}${dec(Math.abs(w.w))}</td></tr>`).join('');
+}
+
+// ---- клиенты
+const SEG={'постоянный':'','активный':'','новый':' gray','спящий':' gray','после жалобы':' bad'};
+let CLI=null,CSEG='';
+async function getCli(){if(!CLI)CLI=await api('/api/clients');return CLI}
+async function loadCli(){
+  $('c-rec').style.display='none';$('c-list').style.display='';
+  CLI=null;const r=await getCli();
+  $('c-fun').innerHTML='<tr><th>Канал</th><th class="n">Заявок</th><th class="n">Продано</th><th class="n">Доля продаж</th><th class="n">Заказали снова</th><th class="n">Доля возврата</th><th class="n">Выручка, тг</th></tr>'+
+  (r.funnel||[]).map((f,i)=>`<tr${i?'':' style="font-weight:600"'}><td>${esc(f.name)}</td><td class="n">${num(f.n)}</td><td class="n">${num(f.sold)}</td><td class="n">${f.sold_pct} %</td><td class="n">${num(f.back)}</td><td class="n">${f.back_pct} %</td><td class="n">${num(f.money)}</td></tr>`).join('');
+  drawCli();
+}
+function drawCli(){
+  const all=(CLI&&CLI.rows)||[];const cnt={};all.forEach(x=>cnt[x.segment]=(cnt[x.segment]||0)+1);
+  $('c-chips').innerHTML=[['','Все клиенты',all.length]].concat(Object.keys(SEG).filter(k=>cnt[k]).map(k=>[k,k[0].toUpperCase()+k.slice(1),cnt[k]])).map(([k,n,c])=>`<button data-seg="${esc(k)}" class="${k===CSEG?'on':''}">${esc(n)} · ${c}</button>`).join('');
+  const q=$('c-find').value.trim().toLowerCase();
+  const rows=all.filter(x=>(!CSEG||x.segment===CSEG)&&(!q||(x.client_id+' '+x.type+' '+x.manager+' '+x.group).toLowerCase().includes(q)));
+  $('c-note').textContent=`Показано ${rows.length} из ${all.length}. Ожидаемая выручка за 60 дней по показанным: ${num(rows.reduce((a,x)=>a+x.value,0))} тг.`;
+  $('c-table').innerHTML='<tr><th>Клиент</th><th>Кто это</th><th>Состояние</th><th>Чаще берёт</th><th>Менеджер</th><th class="n">Заявок</th><th class="n">Куплено, тг</th><th class="n">Дней без заявок</th><th class="n">Закажет снова</th><th class="n">Ценность на 60 дней, тг</th></tr>'+
+  rows.map(x=>`<tr style="cursor:pointer" onclick="openCli('${esc(x.client_id)}')"><td><span class="lnk">${esc(x.client_id)}</span></td><td>${esc(x.type)}</td><td><span class="tag${SEG[x.segment]||''}">${esc(x.segment)}</span></td><td>${esc(x.group)}</td><td>${esc(x.manager)}</td><td class="n">${x.n}</td><td class="n">${num(x.sold_sum)}</td><td class="n">${x.idle}</td><td class="n">${x.prob} %</td><td class="n"><b>${num(x.value)}</b></td></tr>`).join('');
+}
+$('c-chips').onclick=e=>{const b=e.target.closest('button');if(b){CSEG=b.dataset.seg;drawCli()}};
+$('c-find').oninput=drawCli;
+async function openCli(id){
+  const r=await api('/api/client',{id});if(r.error)return false;const c=r.client;
+  const W=await getCrm();const acts=W.calls.filter(x=>x.client===id).map(x=>({d:x.date,cls:'call',h:`<b>Звонок: ${esc(x.result)}</b><small>${esc(x.date)}${x.manager?' · менеджер '+esc(x.manager):''}</small>${x.note?`<div>${esc(x.note)}</div>`:''}`})).concat(W.tasks.filter(x=>x.client===id).map(x=>({d:x.date,cls:'task',h:`<b>${esc(x.kind)}${x.text?': '+esc(x.text):''}</b> ${x.done?'<span class="tag">сделано</span>':'<span class="tag gray">запланировано</span>'}<small>${esc(x.date)}${x.time?' '+esc(x.time):''}</small>`}))).sort((a,b)=>b.d.localeCompare(a.d));
+  const myDeals=W.deals.filter(x=>x.client===id);
+  if(TAB!=='cli'){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='t-cli'));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==='cli'));TAB='cli';drawTip()}
+  $('c-list').style.display='none';$('c-rec').style.display='';
+  const msg=`Здравствуйте! Это KSM КазСтеклоМонтаж. Вы заказывали у нас: ${c.group}. Появились новые остатки по этой группе, цена ниже, чем за новый лист. Подсказать, что есть под ваш размер?`;
+  $('c-rec').innerHTML=`<button class="back" onclick="show('cli')">← Все клиенты</button>
+  <h2>Клиент ${esc(c.client_id)} <span class="tag${SEG[c.segment]||''}" style="vertical-align:middle">${esc(c.segment)}</span></h2><p class="lead">${esc(c.type)} · ведёт менеджер ${esc(c.manager)}</p>
+  <div class="rec">
+  <div class="card"><div class="ava">${esc(c.client_id.slice(0,1))}</div><div style="text-align:center"><b style="font-size:17px">${esc(c.client_id)}</b><div class="mute">${esc(c.type)}</div></div>
+  <div class="acts"><button onclick="copy('c-msg',this.lastChild)"><i>✉</i><span>Сообщение</span></button><button onclick="newCall('${esc(c.client_id)}')"><i>✆</i><span>Звонок</span></button><button onclick="newTask('','${esc(c.client_id)}')"><i>✓</i><span>Задача</span></button><button onclick="newDeal('${esc(c.client_id)}')"><i>＋</i><span>Сделка</span></button></div>
+  <h3 style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px">О клиенте</h3><dl><dt>Кто это</dt><dd>${esc(c.type)}</dd><dt>Менеджер</dt><dd>${esc(c.manager)}</dd><dt>Чаще берёт</dt><dd>${esc(c.group)}</dd><dt>Заявок всего</dt><dd>${c.n}</dd><dt>Закончились продажей</dt><dd>${c.sold_n}</dd><dt>Куплено всего</dt><dd>${num(c.sold_sum)} тг</dd><dt>Средний чек (оценка)</dt><dd>${num(c.check)} тг</dd><dt>Дней без заявок</dt><dd>${c.idle}</dd></dl></div>
+  <div class="card">${acts.length?`<h3>Звонки и задачи</h3><div class="tl" style="margin-bottom:14px">${acts.map(a=>`<div class="${a.cls}">${a.h}</div>`).join('')}</div>`:''}<h3>История заявок</h3><div class="tl">`+r.history.map(h=>`<div class="${h.complaint==='1'?'bad':h.sold==='0'?'lost':''}"><b>${esc(h.group)}, ${num(h.sum)} тг</b> ${h.sold==='1'?'<span class="tag">продано</span>':h.sold==='0'?'<span class="tag gray">не продано</span>':''}${h.complaint==='1'?' <span class="tag bad">жалоба</span>':''}${h.discount==='1'?' <span class="tag gray">скидка</span>':''}<small>день ${h.day} · заявка ${esc(h.app_id)} · ${esc(h.channel)} · менеджер ${esc(h.manager)}</small></div>`).join('')+`</div></div>
+  <div><div class="card"><h3>Прогноз на 60 дней</h3><p class="big">${num(c.value)} тг</p><p class="mute" style="margin:0">ожидаемая выручка. Закажет снова с вероятностью ${c.prob} %.</p></div>
+  <div class="card"><h3>Что сделать</h3><p style="margin:0 0 10px">${esc(r.action)}</p><div class="reply" id="c-msg">${esc(msg)}</div><p style="margin:8px 0 0"><button class="b sec sm" onclick="copy('c-msg',this)">Скопировать сообщение</button></p></div>
+  <div class="card"><h3>Сделки в работе</h3>${myDeals.length?myDeals.map(d=>`<p style="margin:0 0 6px"><b>${num(d.sum)} тг</b> · ${esc(d.group)} <span class="tag gray">${esc(d.stage)}</span></p>`).join(''):'<p class="mute" style="margin:0">Нет открытых сделок.</p>'}<p style="margin:8px 0 0"><button class="b sec sm" data-go="deals">Открыть доску</button></p></div>
+  <div class="card"><h3>Быстрые действия</h3><p style="margin:0"><button class="b sec sm" data-go="query">Проверить его запрос</button> <button class="b sec sm" data-go="rem">Кому ещё напомнить</button></p></div></div>
+  </div>`;
+  window.scrollTo(0,0);return true;
+}
+
+// ---- окно ввода
+let MDOK=null;
+function modal(title,html,onok){$('md-title').textContent=title;$('md-body').innerHTML=html;$('md-err').textContent='';MDOK=onok;$('modal').classList.add('on');const f=$('md-body').querySelector('input,select,textarea');if(f)f.focus()}
+function mclose(){$('modal').classList.remove('on')}
+$('md-no').onclick=mclose;$('modal').onclick=e=>{if(e.target.id==='modal')mclose()};
+$('md-ok').onclick=async()=>{const v={};$('md-body').querySelectorAll('[name]').forEach(el=>v[el.name]=el.value);const r=await MDOK(v);if(r&&r.error){$('md-err').textContent=r.error;return}mclose()};
+const fld=(label,name,html)=>`<label>${label}${html}</label>`;
+const opt=(list,sel)=>list.map(x=>`<option${x===sel?' selected':''}>${esc(x)}</option>`).join('');
+
+// ---- рабочая CRM: сделки, звонки, задачи
+let CRM=null,DV='work';
+async function getCrm(force){if(!CRM||force)CRM=await api('/api/crm');return CRM}
+async function mans(){const c=await getCli();return [...new Set(((c&&c.rows)||[]).map(x=>x.manager))].sort()}
+async function cliList(){const c=await getCli();return `<datalist id="dl-cli">${((c&&c.rows)||[]).map(x=>`<option value="${esc(x.client_id)}">${esc(x.type)}</option>`).join('')}</datalist>`}
+async function newDeal(client){
+  const c=await getCrm(),m=await mans();
+  modal('Новая сделка',fld('Клиент','client',`<input name="client" list="dl-cli" value="${esc(client||'')}" placeholder="Номер клиента, например C175">`)+await cliList()+
+   fld('Что заказывает','group',`<select name="group">${opt(['зеркала','стекло','калёное','рифлёное','фурнитура'])}</select>`)+
+   fld('Сумма, тг','sum','<input name="sum" type="number" min="0" value="0">')+
+   fld('Менеджер','manager',`<select name="manager">${opt(m)}</select>`)+
+   fld('Этап','stage',`<select name="stage">${opt(c.stages)}</select>`)+
+   fld('Заметка','note','<input name="note">'),
+   async v=>{const r=await api('/api/crm/deal',v);if(!r.error){DV='work';await getCrm(true);if(TAB==='deals')loadDeals()}return r});
+}
+$('d-new').onclick=()=>newDeal('');
+$('d-seed').onclick=async()=>{const r=await api('/api/crm/seed',{});await getCrm(true);loadDeals();$('d-note').textContent=r.error||`Добавлено сделок: ${r.added}.`};
+$('d-file').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;const text=(await f.text()).replace(/^﻿/,'');e.target.value='';
+  const lines=text.split(/\r?\n/).filter(l=>l.trim());const sep=(lines[0].match(/;/g)||[]).length>(lines[0].match(/,/g)||[]).length?';':',';
+  const head=lines[0].split(sep).map(h=>h.trim().toLowerCase());
+  const col=names=>head.findIndex(h=>names.includes(h));
+  const ix={client:col(['client_id','client','клиент']),group:col(['группа_товара','group','товар']),sum:col(['сумма_тг','sum','сумма']),manager:col(['manager','менеджер']),stage:col(['stage','этап'])};
+  if(ix.client<0){$('d-note').textContent='В файле нужна колонка client_id (или «клиент»). Остальные по желанию: группа_товара, сумма_тг, manager, этап.';return}
+  const rows=lines.slice(1).map(l=>{const c=l.split(sep);const o={};for(const k in ix)if(ix[k]>=0)o[k]=(c[ix[k]]||'').trim();return o});
+  const r=await api('/api/crm/import',{rows});DV='work';await getCrm(true);loadDeals();
+  $('d-note').textContent=r.error||`Загружено сделок: ${r.added}${r.skipped?`, пропущено строк: ${r.skipped}`:''}.`;
+};
+async function loadDeals(){
+  const f={manager:$('d-man').value,group:$('d-grp').value,client:$('d-cli').value.trim(),ctype:$('d-typ').value,days:+$('d-days').value};
+  const r=await api('/api/crm/board',f);if(r.error)return;await getCrm(true);
+  if(!$('d-man').options.length)$('d-man').innerHTML='<option value="">все менеджеры</option>'+opt(r.managers||[]);
+  if($('d-grp').options.length<=1)$('d-grp').innerHTML='<option value="">все виды</option>'+opt(r.groups||[]);
+  if($('d-typ').options.length<=1)$('d-typ').innerHTML='<option value="">все типы</option>'+opt(r.types||[]);
+  const on=f.manager||f.group||f.client||f.ctype||f.days;
+  $('d-count').textContent=`${on?'По фильтру: ':'Всего: '}${num(r.shown)} сделок и заявок на ${num(r.money)} тг.${f.ctype?' Тип клиента есть только у заявок из файла, свои сделки при этом фильтре скрыты.':''}${f.days?' Срок у заявок из файла считается по номеру дня, у своих сделок по дате создания.':''}`;
+  const B=$('d-board');B.className='board s5';
+  B.innerHTML=(r.cols||[]).map(c=>`<div class="col" data-stage="${esc(c.stage)}"><header>${esc(c.stage)}<span>${c.n}</span></header><div class="cards">`+
+   c.cards.map(d=>d.kind==='deal'
+    ?`<div class="deal" draggable="true" data-id="${esc(d.id)}"><button class="x" title="Удалить" aria-label="Удалить сделку" data-del="${esc(d.id)}"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button><b>${num(d.sum)} тг</b><span class="lnk" data-cli="${esc(d.client)}">${esc(d.client)}</span>${d.group?' · '+esc(d.group):''}<div class="mute">${esc(d.manager||'без менеджера')} · ${esc(d.created)}</div>${d.note?`<div class="mute">${esc(d.note)}</div>`:''}</div>`
+    :`<div class="deal" draggable="true" data-id="${esc(d.id)}"><b>${num(d.sum)} тг</b><span class="lnk" data-cli="${esc(d.client)}">${esc(d.client)}</span> · ${esc(d.group)}<div class="mute">${esc(d.manager)} · день ${d.day} · из файла</div>${d.back==='1'?'<span class="tag">вернулся</span> ':''}${d.complaint==='1'?'<span class="tag bad">жалоба</span>':''}</div>`).join('')+
+   `</div><footer>Сумма: ${num(c.money)} тг${c.hidden?` · ещё ${c.hidden} старых заявок не показано`:''}</footer></div>`).join('');
+  $('d-note').textContent=`Ваших сделок: ${r.mine}. Заявок из файла: ${r.apps} (проданные стоят в «Продано», остальные в «Отказ»). Заявку из файла можно перетащить на другой этап, чтобы вернуть её в работу.`;
+}
+['d-man','d-grp','d-typ','d-days'].forEach(i=>$(i).onchange=loadDeals);
+let dCliT=null;$('d-cli').oninput=()=>{clearTimeout(dCliT);dCliT=setTimeout(loadDeals,250)};
+$('d-reset').onclick=()=>{['d-man','d-grp','d-typ','d-cli'].forEach(i=>$(i).value='');$('d-days').value='0';loadDeals()};
+const DB=$('d-board');
+DB.addEventListener('dragstart',e=>{const d=e.target.closest('.deal[draggable]');if(d)e.dataTransfer.setData('text/plain',d.dataset.id)});
+DB.addEventListener('dragover',e=>{const c=e.target.closest('.col[data-stage]');if(c){e.preventDefault();DB.querySelectorAll('.col.over').forEach(x=>x!==c&&x.classList.remove('over'));c.classList.add('over')}});
+DB.addEventListener('dragleave',e=>{if(!DB.contains(e.relatedTarget))DB.querySelectorAll('.col.over').forEach(x=>x.classList.remove('over'))});
+DB.addEventListener('drop',async e=>{const c=e.target.closest('.col[data-stage]');if(!c)return;e.preventDefault();const id=e.dataTransfer.getData('text/plain');if(id)await moveDeal(id,c.dataset.stage)});
+async function moveDeal(id,stage){const r=id.startsWith('app:')?await api('/api/crm/reopen',{app_id:id.slice(4),stage}):await api('/api/crm/deal',{id,stage});await loadDeals();if(r.error)$('d-note').textContent=r.error}
+DB.addEventListener('click',async e=>{
+  const del=e.target.closest('[data-del]');if(del){if(confirm('Удалить сделку?')){await api('/api/crm/deal/delete',{id:del.dataset.del});loadDeals()}return}
+  const card=e.target.closest('.deal');if(!card)return;
+  const cli=card.querySelector('[data-cli]');const id=card.dataset.id;
+  if(cli&&await openCli(cli.dataset.cli))return;
+  if(id&&!id.startsWith('app:'))editDeal(id);
+});
+async function editDeal(id){
+  const c=await getCrm(true);const d=c.deals.find(x=>x.id===id);if(!d)return;
+  modal('Сделка: '+d.client,fld('Клиент','client',`<input name="client" value="${esc(d.client)}">`)+
+   fld('Что заказывает','group',`<input name="group" value="${esc(d.group)}">`)+
+   fld('Сумма, тг','sum',`<input name="sum" type="number" min="0" value="${d.sum}">`)+
+   fld('Этап','stage',`<select name="stage">${opt(c.stages,d.stage)}</select>`)+
+   fld('Заметка','note',`<input name="note" value="${esc(d.note)}">`)+
+   `<p class="mute" style="margin:0 0 10px">У этого клиента нет истории в файле заявок, поэтому открыта сама сделка.</p>`,
+   async v=>{const r=await api('/api/crm/deal',{id,...v});if(!r.error)loadDeals();return r});
+}
+
+// ---- звонки и задачи
+async function newCall(client){
+  const c=await getCrm(),m=await mans();
+  modal('Записать звонок',fld('Клиент','client',`<input name="client" list="dl-cli" value="${esc(client||'')}">`)+await cliList()+
+   fld('Дата','date',`<input name="date" type="date" value="${c.today}">`)+
+   fld('Итог','result',`<select name="result">${opt(c.call_results)}</select>`)+
+   fld('Менеджер','manager',`<select name="manager">${opt(m)}</select>`)+
+   fld('О чём говорили','note','<textarea name="note"></textarea>')+
+   fld('Перезвонить (дата, если нужно)','next','<input name="next" type="date">'),
+   async v=>{const r=await api('/api/crm/call',v);if(r.error)return r;
+     if(v.next)await api('/api/crm/task',{date:v.next,kind:'Звонок',client:v.client,text:'Перезвонить'});
+     await getCrm(true);if(TAB==='cal')loadCal();else if(TAB==='cli'&&$('c-rec').style.display!=='none')openCli(v.client);return r});
+}
+async function newTask(date,client){
+  const c=await getCrm();
+  modal('Новая задача',fld('Дата','date',`<input name="date" type="date" value="${esc(date||c.today)}">`)+
+   fld('Время (по желанию)','time','<input name="time" type="time">')+
+   fld('Что это','kind',`<select name="kind">${opt(c.task_kinds)}</select>`)+
+   fld('Клиент (по желанию)','client',`<input name="client" list="dl-cli" value="${esc(client||'')}">`)+await cliList()+
+   fld('Что сделать','text','<input name="text" placeholder="Например: предложить остаток зеркала">'),
+   async v=>{const r=await api('/api/crm/task',v);if(r.error)return r;
+     await getCrm(true);if(TAB==='cal')loadCal();else if(TAB==='cli'&&$('c-rec').style.display!=='none'&&v.client)openCli(v.client);return r});
+}
+
+// ---- календарь
+let KY=null,KM=null;const MON=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+const iso=(y,m,d)=>`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+async function loadCal(){
+  const c=await getCrm(true);if(KY===null){KY=+c.today.slice(0,4);KM=+c.today.slice(5,7)-1}
+  $('k-title').textContent=MON[KM]+' '+KY;
+  const first=new Date(KY,KM,1);const start=(first.getDay()+6)%7;const days=new Date(KY,KM+1,0).getDate();
+  const by={};c.tasks.forEach(t=>(by[t.date]=by[t.date]||[]).push(t));
+  let h=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(d=>`<div class="wd">${d}</div>`).join('');
+  const cells=Math.ceil((start+days)/7)*7;
+  for(let i=0;i<cells;i++){const dt=new Date(KY,KM,i-start+1);const d=iso(dt.getFullYear(),dt.getMonth(),dt.getDate());
+    const ts=(by[d]||[]).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
+    h+=`<div class="day${dt.getMonth()!==KM?' out':''}${d===c.today?' today':''}" data-d="${d}"><span class="dn">${dt.getDate()}</span>`+
+     ts.map(t=>`<button class="ev${t.done?' done':d<c.today?' late':''}" data-t="${esc(t.id)}" title="${esc(t.kind+': '+(t.client?t.client+' ':'')+t.text)}">${t.time?esc(t.time)+' ':''}${esc(t.kind)}${t.client?' · '+esc(t.client):''}${t.text?' · '+esc(t.text):''}</button>`).join('')+'</div>'}
+  $('k-grid').innerHTML=h;
+  const open=c.tasks.filter(t=>!t.done);const late=open.filter(t=>t.date<c.today).length;
+  $('k-sum').textContent=`Открытых задач: ${open.length}${late?`, из них просрочено: ${late}`:''}. Звонков записано: ${c.calls.length}.`;
+  $('k-calls').innerHTML=c.calls.length?'<tr><th>Дата</th><th>Клиент</th><th>Итог</th><th>Менеджер</th><th>О чём говорили</th></tr>'+c.calls.slice().sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id)).map(x=>`<tr><td>${esc(x.date)}</td><td><span class="lnk" style="cursor:pointer" onclick="openCli('${esc(x.client)}')">${esc(x.client)}</span></td><td>${esc(x.result)}</td><td>${esc(x.manager)}</td><td>${esc(x.note)}</td></tr>`).join(''):'<tr><td class="mute">Звонков пока нет. Записать звонок можно из карточки клиента или кнопкой ниже.</td></tr><tr><td><button class="b sec sm" onclick="newCall(\'\')">Записать звонок</button></td></tr>';
+}
+$('k-prev').onclick=()=>{KM--;if(KM<0){KM=11;KY--}loadCal()};
+$('k-next').onclick=()=>{KM++;if(KM>11){KM=0;KY++}loadCal()};
+$('k-today').onclick=()=>{KY=null;loadCal()};
+$('k-new').onclick=()=>newTask('','');
+$('k-grid').onclick=async e=>{
+  const t=e.target.closest('[data-t]');
+  if(t){const task=CRM.tasks.find(x=>x.id===t.dataset.t);if(task){await api('/api/crm/task',{id:task.id,done:!task.done});loadCal()}return}
+  const d=e.target.closest('[data-d]');if(d)newTask(d.dataset.d,'');
+};
+
+// ---- помощник на каждом экране
+const HELP={
+ home:['Главная','Здесь итоги в деньгах. Нажмите на любую плитку, чтобы перейти в раздел.',[['Пришёл клиент','go:query'],['Кому напомнить','go:rem'],['Самые ценные клиенты','go:cli']]],
+ query:['Запрос клиента','Введите материал и размер. Программа найдёт остаток, цену, ответ и клиентов для напоминания.',[['Сколько стоит зеркало 4 мм 500×500?','q'],['Вы установите зеркало?','q'],['Открыть склад','go:stock']]],
+ cut:['Раскрой заказов','Все детали из файла заказов разложены по остаткам. Ниже схемы, как резать каждый кусок.',[['Что осталось лишним','go:sale'],['Обновить склад','go:stock']]],
+ stock:['Остатки','После каждого реза добавьте новый кусок и уберите использованный.',[['Раскроить заказы','go:cut'],['Продать лишнее','go:sale']]],
+ ask:['Ассистент по каталогу','Отвечает только по прайсу KSM. Если ответа нет, пишет «уточню у менеджера».',[['Почём калёное стекло серое?','q'],['Сделайте скидку 10 процентов','q']]],
+ rem:['Напоминания','25 заявок, по которым клиент скорее всего закажет снова. В последнем столбце причина.',[['Все клиенты по ценности','go:cli'],['Проверить менеджеров','go:man']]],
+ deals:['Сделки','Одна доска: ваши сделки и заявки из файла. Проданные заявки стоят в «Продано», остальные в «Отказ». Любую карточку можно перетащить на другой этап.',[['Кому напомнить','go:rem'],['Клиенты по ценности','go:cli']]],
+ cal:['Календарь','Задачи по дням: звонки, встречи, напоминания. Просроченные выделены красным.',[['Открыть сделки','go:deals'],['Кому напомнить','go:rem']]],
+ cli:['Клиенты','Список отсортирован по ожидаемой выручке. Кнопки сверху делят клиентов по состоянию. Нажмите на строку, чтобы открыть карточку.',[['Кому напомнить','go:rem'],['Проверить запрос','go:query']]],
+ man:['Менеджеры','Зелёным отмечено лучшее значение, красным худшее. Ниже ответы с неверной ценой.',[['Клиенты после жалобы','seg:после жалобы'],['Кому напомнить','go:rem']]],
+ sale:['Продажа остатков','Пять готовых объявлений и организации, которым их предложить.',[['Открыть склад','go:stock']]],
+ files:['Файлы','Здесь учебные данные заменяются своими и запускается полный прогон.',[['На главную','go:home']]]};
+function drawTip(){const h=HELP[TAB]||HELP.home;$('h-tip').innerHTML=`<b>Вы в разделе «${esc(h[0])}»</b>${esc(h[1])}`;
+  $('h-qa').innerHTML=h[2].map(([t,a])=>`<button data-a="${esc(a)}">${esc(t)}</button>`).join('')}
+function helper(on){$('helper').classList.toggle('on',on);$('h-fab').style.display=on?'none':'';if(on)setTimeout(()=>$('h-q').focus(),50)}
+function hsay(cls,text,note){$('h-chat').insertAdjacentHTML('beforeend',`<div class="msg ${cls}">${esc(text)}${note?`<small>${esc(note)}</small>`:''}</div>`);$('helper').querySelector('.hb').scrollTop=1e6}
+const DIM=/(\d{2,4})\s*[xх×*на]+\s*(\d{2,4})/i;
+async function hask(q){
+  q=q.trim();if(!q)return;hsay('q',q);$('h-q').value='';const low=q.toLowerCase();
+  const id=low.match(/\b[cс]\s?(\d{1,4})\b/);
+  if(id){const cid='C'+id[1].padStart(3,'0');if(await openCli(cid)){hsay('a','Открыта карточка клиента '+cid+'.','переход по программе');return}}
+  const go=[[/кому напомн|напомин/,'rem'],[/менеджер/,'man'],[/раскро/,'cut'],[/объявлен|продать остат|покупател/,'sale'],[/сделк/,'deals'],[/календар|задач/,'cal'],[/воронк|ценн.* клиент|список клиент/,'cli']].find(([re])=>re.test(low));
+  if(go&&!/\d/.test(low)){show(go[1]);hsay('a','Открыт раздел «'+HELP[go[1]][0]+'».','переход по программе');return}
+  const r=await api('/api/ask',{q});hsay('a',r.answer||r.error,KIND[r.kind]||'');
+}
+$('h-open').onclick=()=>helper(true);$('h-fab').onclick=()=>helper(true);$('h-close').onclick=()=>helper(false);
+$('h-go').onclick=()=>hask($('h-q').value);$('h-q').onkeydown=e=>{if(e.key==='Enter')hask($('h-q').value)};
+$('h-qa').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;
+  if(a==='q')hask(b.textContent);else if(a.startsWith('go:'))show(a.slice(3));else if(a.startsWith('seg:')){CSEG=a.slice(4);show('cli')}};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){helper(false);mclose();$('g-res').style.display='none'}});
+
+$('net-go').onclick=()=>{$('net').hidden=true;show(TAB)};
+
+// ---- настройки: тема и размер текста, хранятся в браузере
+function prefs(theme,text){const d=document.documentElement;d.dataset.theme=theme;d.dataset.text=text;try{localStorage.setItem('ksm-theme',theme);localStorage.setItem('ksm-text',text)}catch(e){}}
+$('set-open').onclick=()=>{const d=document.documentElement.dataset;const o=(v,n,cur)=>`<option value="${v}"${v===cur?' selected':''}>${n}</option>`;
+  modal('Настройки',fld('Тема оформления','theme',`<select name="theme">${o('light','Светлая',d.theme)}${o('dark','Тёмная',d.theme)}${o('auto','Как в системе',d.theme)}</select>`)+fld('Размер текста','text',`<select name="text">${o('normal','Обычный',d.text)}${o('large','Крупный',d.text)}</select>`)+'<p class="mute" style="margin:0 0 10px">Настройки хранятся в этом браузере. Анимация отключается сама, если в системе включено «Уменьшение движения».</p>',v=>{prefs(v.theme,v.text)})};
+
+// ---- мессенджеры: токены и состояние каналов
+const CHF={telegram:[['token','Токен бота']],whatsapp:[['token','Токен доступа (Access Token)'],['phone_id','Идентификатор номера (Phone number ID)'],['secret','Секрет приложения (App Secret)']],instagram:[['token','Токен доступа (Access Token)'],['secret','Секрет приложения (App Secret)']],managers:[['token','Токен бота для менеджеров']]};
+const CHHOW={telegram:'Напишите в Telegram боту @BotFather команду /newbot, получите токен и вставьте его сюда. Больше ничего не нужно.',whatsapp:'В кабинете Meta for Developers создайте приложение с продуктом WhatsApp, скопируйте токен доступа, идентификатор номера и секрет приложения. Затем укажите адрес и слово проверки из блока ниже и подпишитесь на событие messages.',instagram:'В том же кабинете Meta добавьте продукт Instagram, подключите профессиональный аккаунт, скопируйте токен доступа и секрет приложения. Затем укажите адрес и слово проверки из блока ниже и подпишитесь на событие messages.',managers:'Отдельный бот только для своих. Создайте у @BotFather второго бота и вставьте его токен. Менеджер пишет боту размер и получает остаток, ячейку и цену; о новых заявках бот сообщает сам.'};
+function drawChan(r){
+  $('ch-auto').checked=r.auto_reply;$('ch-verify').textContent=r.verify;
+  $('ch-list').innerHTML=r.channels.map(c=>{
+    const st=!c.ready?'<span class="tag gray">нужен токен</span>':c.ok?'<span class="tag">работает</span>':c.note?'<span class="tag bad">нет связи</span>':'<span class="tag gray">ждёт первое сообщение</span>';
+    return `<div class="card" data-ch="${esc(c.id)}"><div class="ph"><h3>${esc(c.name)} ${st}</h3><span class="mute">принято: ${c.got} · отправлено ответов: ${c.sent}</span></div>
+    ${c.note?`<p class="mute" style="margin:0 0 8px">${esc(c.note)}</p>`:''}<p class="mute" style="margin:0 0 10px">${esc(CHHOW[c.id])}</p>
+    ${c.id==='managers'?`<p style="margin:0 0 10px">Чтобы войти, менеджер пишет боту: <code>/start ${esc(r.pin)}</code> · подключено менеджеров: <b>${r.managers_n}</b></p>`:''}
+    <div class="row">${CHF[c.id].map(([f,n])=>`<label style="flex:1;min-width:220px">${esc(n)}<input type="password" autocomplete="off" data-f="${f}" placeholder="${c.fields[f]?esc('сохранён: '+c.fields[f]):'не задан'}"></label>`).join('')}
+    <button class="b" data-save>Сохранить</button>${c.ready?'<button class="b sec" data-clear>Отключить</button>':''}</div><div class="err" role="alert"></div></div>`}).join('');
+}
+async function loadChan(){const r=await api('/api/channels');if(!r.error)drawChan(r)}
+$('ch-list').onclick=async e=>{
+  const b=e.target.closest('button');if(!b)return;const card=b.closest('[data-ch]'),id=card.dataset.ch,v={};
+  if(b.dataset.clear!==undefined){if(!confirm('Отключить канал и стереть его токены?'))return;v.clear=true}
+  else card.querySelectorAll('input').forEach(i=>{if(i.value.trim())v[i.dataset.f]=i.value.trim()});
+  const r=await api('/api/channels/save',{[id]:v});
+  if(r.error){card.querySelector('.err').textContent=r.error;return}
+  drawChan(r);setTimeout(()=>{if(TAB==='chan')loadChan()},4000);
+};
+$('ch-auto').onchange=async()=>{const r=await api('/api/channels/save',{auto_reply:$('ch-auto').checked});if(!r.error)drawChan(r)};
+
+// ---- общий поиск
+let GSEL=0,GRES=[];
+async function gsearch(){
+  const q=$('g-q').value.trim(),low=q.toLowerCase();const box=$('g-res');if(!q){box.style.display='none';return}
+  const out=[];const d=q.match(DIM);
+  if(d)out.push({t:`Проверить запрос ${d[1]}×${d[2]} мм`,s:'склад, цена, ответ',f:()=>{show('query');$('q-l').value=d[1];$('q-w').value=d[2];$('q-go').click()}});
+  TABS.filter(([,n])=>n.toLowerCase().includes(low)).forEach(([t,n])=>out.push({t:n,s:'раздел',f:()=>show(t)}));
+  const c=await getCli();((c&&c.rows)||[]).filter(x=>(x.client_id+' '+x.type).toLowerCase().includes(low)).slice(0,6).forEach(x=>out.push({t:`${x.client_id} · ${x.type}`,s:`клиент, ${x.segment}`,f:()=>openCli(x.client_id)}));
+  if(!STOCK.length)STOCK=(await api('/api/stock')).rows||[];
+  const names=Object.fromEntries(STATE.materials.map(m=>[m.id,m.name]));
+  STOCK.filter(r=>(r.remnant_id+' '+(names[r.material_id]||'')).toLowerCase().includes(low)).slice(0,5).forEach(r=>out.push({t:`${r.remnant_id} · ${names[r.material_id]||r.material_id} ${r['длина_мм']}×${r['ширина_мм']}`,s:'остаток, '+(r['место']||''),f:()=>{show('stock')}}));
+  out.push({t:`Спросить помощника: «${q}»`,s:'ответ по прайсу',f:()=>{helper(true);hask(q)}});
+  if($('g-q').value.trim()!==q)return;
+  GRES=out;GSEL=0;box.innerHTML=out.map((o,i)=>`<button data-i="${i}" class="${i?'':'sel'}"><span>${esc(o.t)}</span><small>${esc(o.s)}</small></button>`).join('');box.style.display='block';
+}
+function gpick(i){const o=GRES[i];if(!o)return;$('g-res').style.display='none';$('g-q').value='';o.f()}
+$('g-q').oninput=gsearch;$('g-q').onfocus=gsearch;
+$('g-q').onkeydown=e=>{const n=GRES.length;if(e.key==='Enter'){gpick(GSEL)}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();GSEL=(GSEL+(e.key==='ArrowDown'?1:n-1))%n;[...$('g-res').children].forEach((b,i)=>b.classList.toggle('sel',i===GSEL))}};
+$('g-res').onclick=e=>{const b=e.target.closest('button');if(b)gpick(+b.dataset.i)};
+document.addEventListener('click',e=>{if(!e.target.closest('.gs'))$('g-res').style.display='none'});
+
+// ---- заказы: расчёт позиции и разбор образцов заказов
+let ORD=null;
+async function loadOrd(){
+  const r=await api('/api/orders');if(r.error)return;ORD=r;
+  if(!$('o-mat').options.length){$('o-mat').innerHTML=r.materials.map(m=>`<option value="${esc(m.id)}">${esc(m.name)} · ${num(m.price)} тг за м²</option>`).join('');const d=r.materials.find(m=>/6 мм прозрачн/i.test(m.name));if(d)$('o-mat').value=d.id}
+  $('o-sum').textContent=r.n?`${r.n} заказов. Пересчёт по правилам сошёлся с документом у ${r.ok} из ${r.n}.`:'Файл образцов заказов не найден.';
+  drawOrd();
+}
+function drawOrd(){
+  if(!ORD)return;const q=$('o-q').value.trim().toLowerCase();
+  const rows=ORD.rows.filter(x=>!q||(x.no+' '+x.customer+' '+x.manager).toLowerCase().includes(q));
+  $('o-table').innerHTML=rows.length?'<tr><th>Заказ</th><th>Дата</th><th>Менеджер</th><th>Заказчик</th><th class="n">Позиций</th><th class="n">Сумма, тг</th><th>Проверка</th></tr>'+
+  rows.map(x=>`<tr><td><button class="thb lnk" data-ord="${esc(x.no)}">${esc(x.no)}</button></td><td>${esc(x.date)}</td><td>${esc(x.manager)}</td><td>${esc(x.customer)}</td><td class="n">${x.n}</td><td class="n">${num(x.total)}</td><td>${x.ok?'<span class="tag">сходится</span>':'<span class="tag bad">расхождение</span>'}</td></tr>`).join('')
+  :'<tr><td class="mute">Такого заказа нет.</td></tr>';
+}
+$('o-q').oninput=drawOrd;
+$('o-table').onclick=async e=>{const b=e.target.closest('[data-ord]');if(!b)return;const o=await api('/api/order',{no:b.dataset.ord});if(o.error)return;
+  $('o-card').innerHTML=`<h3 style="margin:18px 0 6px">Заказ ${esc(o.no)} от ${esc(o.date)}: ${num(o.total)} тг</h3><p class="mute" style="margin:0 0 8px">${esc(o.customer)} · менеджер ${esc(o.manager)} · в документе ${num(o.doc_total)} тг</p>
+  <div class="scroll"><table><tr><th class="n">№</th><th>Позиция</th><th class="n">Количество</th><th>Как посчитано</th><th class="n">Сумма, тг</th></tr>`+
+  o.lines.map(l=>`<tr><td class="n">${l.line}</td><td>${esc(l.item)}</td><td class="n">${l.unit==='м2'?dec(l.qty)+' м²':num(l.qty)+' '+esc(l.unit)+'.'}</td><td>${esc(l.how)}</td><td class="n">${num(l.sum)}${l.ok?'':' <span class="tag bad">в документе '+num(l.doc)+'</span>'}</td></tr>`).join('')+
+  `<tr><td></td><td><b>Итого</b></td><td></td><td></td><td class="n"><b>${num(o.total)}</b></td></tr></table></div>`;
+  $('o-card').scrollIntoView({block:'nearest'})};
+$('o-go').onclick=async()=>{$('o-err').textContent='';
+  const r=await api('/api/order/calc',{id:$('o-mat').value,height:$('o-h').value,width:$('o-w').value,pieces:$('o-n').value,cutouts:$('o-cut').value,edge:$('o-edge').checked});
+  if(r.error){$('o-err').textContent=r.error;$('o-out').innerHTML='';return}
+  $('o-out').innerHTML=`<table style="margin-top:12px"><tr><th>Позиция</th><th>Как посчитано</th><th class="n">Сумма, тг</th></tr>`+r.lines.map(l=>`<tr><td>${esc(l.item)}</td><td>${esc(l.how)}</td><td class="n">${num(l.sum)}</td></tr>`).join('')+`<tr><td><b>Итого</b></td><td></td><td class="n"><b>${num(r.total)}</b></td></tr></table>`};
+
+// ---- отчёты: продажи и склад, сортировка по столбцу, выгрузка в файл
+const RT={};
+const pctf=v=>v==null?'—':dec(v)+' %';
+function rtable(id,title,note,cols,rows,barKey){
+  RT[id]={title,cols,rows,barKey,sort:null,dir:-1,note};
+  return `<div class="card"><div class="ph"><h3>${esc(title)}</h3><button class="b sec sm" data-csv="${id}">Скачать файлом</button></div>${note?`<p class="mute" style="margin:0 0 10px">${esc(note)}</p>`:''}<div class="scroll"><table id="rt-${id}"></table></div></div>`;
+}
+function rdraw(id){
+  const t=RT[id];const rows=[...t.rows];
+  if(t.sort)rows.sort((a,b)=>{const x=a[t.sort],y=b[t.sort];return (typeof x==='string'?x.localeCompare(y,'ru',{numeric:true}):(x??-1)-(y??-1))*t.dir});
+  const max=t.barKey?Math.max(1,...t.rows.map(r=>r[t.barKey]||0)):1;
+  $('rt-'+id).innerHTML='<tr>'+t.cols.map(([k,n,num_])=>`<th${num_?' class="n"':''} aria-sort="${t.sort===k?(t.dir>0?'ascending':'descending'):'none'}"><button class="thb" data-rs="${id}:${k}">${esc(n)}${t.sort===k?(t.dir>0?' ↑':' ↓'):''}</button></th>`).join('')+'</tr>'+
+  rows.map(r=>'<tr>'+t.cols.map(([k,,num_,f],i)=>{const v=r[k];const s=f?f(v):esc(v);
+    return i===0?`<td><b>${esc(v)}</b>${t.barKey?`<div class="rbar"><i style="width:${Math.round(100*(r[t.barKey]||0)/max)}%"></i></div>`:''}</td>`:`<td${num_?' class="n"':''}>${s}</td>`}).join('')+'</tr>').join('');
+}
+document.addEventListener('click',e=>{
+  const s=e.target.closest('[data-rs]');if(s){const [id,k]=s.dataset.rs.split(':');const t=RT[id];if(t.sort===k)t.dir=-t.dir;else{t.sort=k;t.dir=-1}rdraw(id);return}
+  const c=e.target.closest('[data-csv]');if(c){const t=RT[c.dataset.csv];const q=v=>{v=v==null?'':String(v);if(/^[=+\-@]/.test(v))v="'"+v;return /[",;\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+    const csv='\ufeff'+[t.cols.map(c=>q(c[1])).join(';'),...t.rows.map(r=>t.cols.map(c=>q(r[c[0]])).join(';'))].join('\r\n');
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=t.title.replace(/[^\wа-яё]+/gi,'_')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+});
+async function loadRep(){
+  const r=await api('/api/reports',{days:+$('rp-days').value,manager:$('rp-man').value});if(r.error){$('rp-out').innerHTML=`<p class="err">${esc(r.error)}</p>`;return}
+  const s=r.sales;
+  if(s.managers&&$('rp-man').options.length<=1)$('rp-man').innerHTML='<option value="">все менеджеры</option>'+opt(s.managers);
+  if(s.empty){$('rp-kpis').innerHTML='';$('rp-note').textContent='';$('rp-out').innerHTML=`<div class="card mute">${esc(s.empty)}</div>`;return}
+  const t=s.total;$('rp-note').textContent=`Дни ${s.period[0]}–${s.period[1]} по файлу заявок.`;
+  $('rp-kpis').innerHTML=`<div class="kpi money"><b>${num(t.money)} тг</b><span>выручка по проданным заявкам</span></div>
+  <div class="kpi"><b>${num(t.n)}</b><span>заявок за период</span></div>
+  <div class="kpi"><b>${t.sold==null?'—':num(t.sold)}</b><span>из них продано${t.conv==null?'':`: ${dec(t.conv)} %`}</span></div>
+  <div class="kpi"><b>${num(t.check)} тг</b><span>средний чек продажи</span></div>
+  <div class="kpi"><b>${pctf(t.ret)}</b><span>клиентов вернулись за 60 дней</span></div>`;
+  const C=[['name','',0],['n','Заявок',1,num],['sold','Продано',1,v=>v==null?'—':num(v)],['conv','Доля продаж',1,pctf],['money','Выручка, тг',1,num],['share','Доля выручки',1,pctf],['check','Средний чек, тг',1,num],['ret','Вернулись',1,pctf],['compl','Жалобы',1,pctf],['disc','Со скидкой',1,pctf]];
+  const cols=n=>[['name',n,0],...C.slice(1)];
+  const wk=Math.max(1,...s.weeks.map(w=>w.money));
+  const cmax=Math.max(1,...s.cross.flatMap(m=>s.groups.map(g=>m[g]||0)));
+  $('rp-out').innerHTML=
+   rtable('man','По менеджерам','Нажмите на заголовок столбца, чтобы отсортировать.',[...cols('Менеджер'),['resp','Ответ, мин',1,v=>v==null?'—':dec(v)]],s.by_manager,'money')
+  +rtable('grp','По видам товара','В файле заявок указана группа товара, а не точный вид стекла. Точные виды стекла показаны в отчёте по складу ниже.',cols('Вид товара'),s.by_group,'money')
+  +`<div class="card"><h3>Выручка по неделям</h3><div class="weeks">${s.weeks.map(w=>`<div title="${esc(w.name)}: ${num(w.money)} тг, продаж ${w.sold} из ${w.n}"><i style="height:${Math.max(2,Math.round(100*w.money/wk))}%"></i><span>${esc(w.name.replace('дни ',''))}</span></div>`).join('')}</div><p class="mute" style="margin:8px 0 0">Каждый столбец: неделя по номерам дней из файла заявок. Наведите курсор, чтобы увидеть сумму.</p></div>`
+  +`<div class="card"><h3>Кто что продаёт: выручка, тг</h3><div class="scroll"><table><tr><th>Менеджер</th>${s.groups.map(g=>`<th class="n">${esc(g)}</th>`).join('')}</tr>${s.cross.map(m=>`<tr><td><b>${esc(m.name)}</b></td>${s.groups.map(g=>`<td class="n" style="background:color-mix(in srgb,var(--acc) ${Math.round(28*(m[g]||0)/cmax)}%,transparent)">${num(m[g]||0)}</td>`).join('')}</tr>`).join('')}</table></div><p class="mute" style="margin:8px 0 0">Чем насыщеннее ячейка, тем больше выручка.</p></div>`
+  +rtable('chn','По каналам','Откуда пришла заявка.',cols('Канал'),s.by_channel,'money')
+  +rtable('typ','По типам клиентов','',cols('Тип клиента'),s.by_type,'money')
+  +rtable('stk','Склад по видам стекла','Что лежит на складе сейчас. От периода и менеджера этот отчёт не зависит.',[['name','Вид стекла',0],['n','Кусков',1,num],['area','Площадь, м²',1,dec],['money','Как новое, тг',1,num],['used','Идут в заказы',1,v=>v==null?'—':num(v)],['defect','С дефектом',1,num],['age','Лежит в среднем, дней',1,num],['old','Лежат больше года',1,num]],r.stock,'money');
+  Object.keys(RT).forEach(rdraw);
+}
+$('rp-days').onchange=loadRep;$('rp-man').onchange=loadRep;
+
+// ---- менеджеры
+async function loadMan(){
+  const r=await api('/api/managers');const rows=r.rows||[];
+  const cols=[['n','Заявок',0,x=>num(x)],['resp','Ответ клиенту, мин',-1,x=>dec(x)],['conv','Конверсия в продажу',1,x=>dec(x)+' %'],['ret','Вернулись за 60 дней',1,x=>dec(x)+' %'],['repeat','Повторные обращения',0,x=>dec(x)+' %'],['check','Средний чек, тг',0,x=>num(x)],['check_sold','Средний чек продаж, тг',1,x=>num(x)],['compl','Жалобы',-1,x=>dec(x)+' %'],['disc','Скидки',-1,x=>dec(x)+' %']];
+  const ext={};cols.forEach(([k,,dir])=>{const v=rows.map(m=>m[k]).filter(x=>x!=null);if(dir&&v.length>1){const mx=Math.max(...v),mn=Math.min(...v);ext[k]=dir>0?{best:mx,worst:mn}:{best:mn,worst:mx}}});
+  $('m-table').innerHTML='<tr><th>Менеджер</th>'+cols.map(c=>`<th class="n">${c[1]}</th>`).join('')+'</tr>'+
+  rows.map(m=>'<tr><td><b>'+esc(m.manager)+'</b></td>'+cols.map(([k,,,f])=>{const v=m[k];const e=ext[k];const cls=e&&v===e.best?' best':e&&v===e.worst?' worst':'';return `<td class="n${cls}">${v==null?'—':f(v)}</td>`}).join('')+'</tr>').join('');
+  $('m-notes').innerHTML=(r.notes||[]).map(n=>`<li class="${n.kind}">${esc(n.text)}</li>`).join('')||'<li class="good">Заметных отклонений между менеджерами нет.</li>';
+  const d=await api('/api/dialogs');const dr=d.rows||[];const e=dr.filter(x=>x.verdict=='ERROR').length;
+  $('d-sum').textContent=`Проверено ответов: ${dr.length}. С неверной ценой: ${e}. Цена из ответа менеджера сравнивается с прайсом.`;
+  $('d-table').innerHTML='<tr><th>№</th><th>Клиент спросил</th><th>Менеджер ответил</th><th>Проверка</th><th class="n">Цена по прайсу, тг</th></tr>'+
+  dr.map(x=>`<tr><td>${esc(x.id)}</td><td>${esc(x.client)}</td><td>${esc(x.manager)}</td><td>${x.verdict=='ERROR'?'<span class="tag bad">неверная цена</span>':'<span class="tag">верно</span>'}</td><td class="n">${x.correct===''?'—':num(x.correct)}</td></tr>`).join('');
+}
+
+// ---- продажа остатков
+async function loadSale(){
+  const r=await api('/api/cards');
+  if(r.note||r.error){$('sale-out').innerHTML=`<div class="card">${esc(r.note||r.error)}</div>`;return}
+  $('sale-out').innerHTML=`<div class="kpis"><div class="kpi money"><b>${num(r.free.price)} тг</b><span>можно выручить за ${r.free.n} остатков, которые не пригодились в заказах</span></div>
+  <div class="kpi"><b>35–65 %</b><span>цена остатка от стоимости такого же нового куска: дешевле, если лежит дольше полугода или есть дефект</span></div></div>
+  <h3 style="margin:18px 0 10px;font-size:16px">Пять готовых объявлений <a href="download/sale_cards.csv" style="font-weight:400;font-size:14px;margin-left:8px">скачать файлом</a></h3>
+  <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(330px,1fr));margin-bottom:14px">`+r.cards.map(c=>`<div class="card" style="margin:0"><h3>${esc(c.title)}</h3>
+  <p style="margin:0 0 6px"><b style="font-size:22px">${num(c.price_tg)} тг</b> <span class="mute">вместо ${num(c._new)} тг за новый, это ${c._pct} %</span></p>
+  <p style="margin:0 0 10px;font-size:14px">${esc(c.description)}</p>
+  <div class="mute">Кому предложить в первую очередь:</div>${c.buyers.length?c.buyers.map(b=>`<div>${b.url?`<a href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.name)}</a>`:esc(b.name)}</div>`).join(''):'<div class="mute">список покупателей не загружен</div>'}</div>`).join('')+`</div>`;
+  const B=r.buyers||[];
+  $('b-table').innerHTML=B.length?'<tr><th>Организация</th><th>Город</th><th>Чем занимается</th><th>Зачем им стекло или зеркала</th><th class="n">Оценка</th></tr>'+B.map(b=>`<tr><td><a href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.name)}</a></td><td>${esc(b.city)}</td><td>${esc(b.category)}</td><td>${esc(b.why)}</td><td class="n">${esc(b.score)}</td></tr>`).join(''):'<tr><td class="mute">Файл buyers_top50.csv не найден в папке проекта.</td></tr>';
+}
+
+// ---- файлы
+const FILES=[['stock','Склад остатков'],['orders','Заказы (детали)'],['materials','Материалы и цены'],['questions','Вопросы клиентов'],['applications','История заявок (с отметкой «вернулся»)'],['applications_new','Новые заявки для напоминаний'],['dialogs','Диалоги клиент - менеджер']];
+const CLOSED=[['stock','stock_closed'],['orders','orders_closed'],['questions','questions_closed'],['applications_new','applications_closed'],['dialogs','dialogs_closed']];
+async function loadFiles(){
+  STATE=await api('/api/state');
+  $('f-table').innerHTML='<tr><th>Файл</th><th class="n">Строк сейчас</th><th>Заменить своим</th></tr>'+FILES.map(([k,n])=>`<tr><td>${n}</td><td class="n">${STATE.counts[k]??'—'}</td><td><input type="file" accept=".csv" onchange="up(this,'${k}',0)"> <span class="mute"></span></td></tr>`).join('');
+  $('cl-table').innerHTML='<tr><th>Файл набора</th><th>Выбрать</th></tr>'+CLOSED.map(([k,n])=>`<tr><td>${n}.csv</td><td><input type="file" accept=".csv" onchange="up(this,'${k}',1)"> <span class="mute"></span></td></tr>`).join('');
+}
+async function up(inp,kind,closed){
+  const f=inp.files[0];if(!f)return;const note=inp.nextElementSibling;
+  let r;try{r=await fetch(`/api/upload?kind=${kind}${closed?'&closed=1':''}`,{method:'POST',body:await f.arrayBuffer()}).then(r=>r.json())}catch(e){r={error:'Не удалось загрузить файл.'}}
+  note.textContent=r.error?r.error:`загружено, строк: ${r.rows}`;note.style.color=r.error?'var(--bad)':'var(--acc)';
+  if(!r.error&&!closed){STATE=await api('/api/state')}
+}
+$('f-reset').onclick=async()=>{if(confirm('Заменить все рабочие данные учебными? Ваши загруженные файлы и изменения склада пропадут.')){await api('/api/reset',{});location.reload()}};
+$('cl-go').onclick=async()=>{
+  const b=$('cl-go');b.disabled=true;$('cl-out').innerHTML='<p class="mute">Считаю, это занимает до минуты…</p>';
+  const r=await api('/api/closed',{});b.disabled=false;
+  $('cl-out').innerHTML=r.error?`<p class="err">${esc(r.error)}</p>`:`<p><b>Готово.</b> Файлы лежат в папке <code>${esc(r.dir)}</code></p><ul>${r.log.map(l=>`<li>${esc(l)}</li>`).join('')}</ul><p>${r.files.map(f=>`<a href="download/${f}?closed=1">${f}</a>`).join(' · ')}</p>`;
+};
+init();
+</script>
+<script>document.querySelectorAll('.qex').forEach(a=>a.onclick=e=>{e.preventDefault();$('q-mat').value=a.dataset.m;$('q-l').value=a.dataset.l;$('q-w').value=a.dataset.w;$('q-prem').checked=false;$('q-go').click()});</script></body>
+</html>
