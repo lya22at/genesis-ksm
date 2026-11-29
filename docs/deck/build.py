@@ -35,20 +35,17 @@ S = [
          'Мы команда Triple Trouble. Задача у всех команд одна, поэтому не будем её пересказывать.',
          ['Программа находит остаток, называет цену из прайса, подсказывает, кому напомнить.',
           'Мы посмотрели на неё с трёх сторон.', 'На экране: слайд 1. Ноутбук ведёт Мунира.'], 'Три стороны.')),
- dict(p='paper', kind='steps', who='Ляззат, затем показ программы', h='Три стороны одной программы',
-      sub='Каждый получает своё, и всё связано между собой.',
-      items=[('Менеджер склада', 'Точный раскрой', 'Остаток под заказ за одну кнопку. Раскрой считается тремя способами'),
-             ('Продавец', 'Вся продажа в одном месте', 'Заявка, сделка, воронка, календарь и отчёты связаны'),
-             ('Клиент', 'Ответ там, где он пишет', 'WhatsApp, Telegram, Instagram. Цена только из прайса')],
+ dict(p='paper', kind='steps', who='Ляззат', h='Три стороны одной программы',
+      items=[('Менеджер склада', 'Точный раскрой', 'Видит каждый кусок. Раскрой считается тремя способами', 'sklad.jpg'),
+             ('Продавец', 'Вся продажа в одном месте', 'Заявка сама становится сделкой и задачей', 'sdelki.jpg'),
+             ('Клиент', 'Ответ там, где он пишет', 'WhatsApp, Telegram, Instagram. Цена только из прайса', 'zayavki.jpg')],
       n=('Главный слайд первой минуты: три стороны, по одной фразе на каждую. Потом 20 секунд показа программы.',
          'Первая сторона: менеджер склада.',
-         ['Менеджеру склада нужен точный раскрой: считаем тремя способами.',
-          'Продавцу: сделки, воронка, календарь и отчёты в одной системе.',
-          'Клиенту: пишет в мессенджер, получает цену из прайса.',
-          'ПРОГРАММА, «Запрос клиента»: Мунира нажимает ссылку «зеркало 500×500». На экране остаток R065, стеллаж B, ячейка 25.',
-          'ПРОГРАММА, «Заказы»: Мунира нажимает на номер 14705. На экране 209 168 тг и отметка «сходится».',
-          'Показ программы не дольше 30 секунд: это правило регламента.',
-          'Если программа не открылась: остаться на этом слайде и рассказать словами.'], 'Теперь результат.')),
+         ['Менеджеру склада нужен точный раскрой: считаем тремя способами. Показать рукой на левый снимок: склад с кусками.',
+          'Продавцу: заявка сама становится сделкой и задачей. Средний снимок: доска сделок.',
+          'Клиенту: пишет в мессенджер, получает цену из прайса. Правый снимок: заявки из WhatsApp, Telegram, Instagram.',
+          'Программу вживую не открываем: снимки экрана уже на слайде. Живая программа открыта во второй вкладке на случай вопросов жюри.',
+          'На снимках заявки из мессенджеров показаны кнопкой «Тестовая заявка»: настоящие аккаунты не подключены.'], 'Теперь результат.')),
  dict(p='navy', kind='proof', who='Мунира', label='Проверка организаторов на данных, которых мы не видели',
       h=f'{SHARE} %', sub=f'площади деталей вырезано из остатков. Ошибок: {ERRS}. Не пришлось резать стекла на {MONEY} тг.',
       items=[('Считали не мы', 'Число выдала программа организаторов.'),
@@ -105,7 +102,9 @@ def body(s):
     if k == 'close':
         return f'<div class="grow"></div><h1 class="closing">{s["h"]}</h1><div class="grow"></div>{foot}'
     if k == 'steps':
-        cells = ''.join(f'<div><p class="no">{e(n)}</p><h3>{e(t)}</h3><p>{e(d)}</p></div>' for n, t, d in s['items'])
+        cells = ''.join(f'<div><p class="no">{e(it[0])}</p><h3>{e(it[1])}</h3><p>{e(it[2])}</p>{img(it[3]) if len(it) > 3 else ""}</div>' for it in s['items'])
+        if any(len(it) > 3 for it in s['items']):      # слайд со снимками экрана: без подзаголовка, колонки на всю высоту
+            return f'{lab}<h2>{e(s["h"])}</h2><div class="steps shots c{len(s["items"])}">{cells}</div>{foot}'
         return f'{lab}<h2>{e(s["h"])}</h2>{sub}<div class="grow"></div><div class="steps c{len(s["items"])}">{cells}</div><div class="grow"></div>{foot}'
     if k == 'proof':
         rows = ''.join(f'<div><h3>{e(t)}</h3><p>{e(d)}</p></div>' for t, d in s['items'])
@@ -120,6 +119,14 @@ def body(s):
         rows = ''.join(f'<div><p>{e(t)}</p><p class="v">{e(v)} тг</p></div>' for t, v in s['items'])
         return f'{lab}<h2>{e(s["h"])}</h2><div class="grow"></div><div class="money">{rows}</div><div class="grow"></div>{foot}'
     raise ValueError(k)
+
+
+def img(name):
+    """Снимок экрана программы, встроенный в файл презентации."""
+    p = os.path.join(HERE, 'img', name)
+    if not os.path.exists(p):
+        return ''
+    return '<img alt="" src="data:image/jpeg;base64,' + base64.b64encode(open(p, 'rb').read()).decode() + '">'
 
 
 def fonts_css():
@@ -158,6 +165,12 @@ section[data-k=big] .sub{font-size:34px;max-width:26ch}
 .steps>div{padding:22px 26px 0 0;border-right:2px solid var(--line);margin-right:26px}.steps>div:last-child{border:0;margin:0}
 .steps .no{font-size:20px;font-weight:600;color:var(--soft);letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px}
 .steps p{color:var(--soft);font-size:24px;margin-top:8px}
+.steps.shots{margin-top:26px;flex:1;border-top:2px solid var(--line)}
+.steps.shots>div{padding-top:18px;display:flex;flex-direction:column}
+.steps.shots h3{font-size:27px}.steps.shots p{font-size:21px;margin-top:6px}.steps.shots .no{font-size:18px;margin-bottom:6px}
+.steps.shots img{display:block;width:100%;margin-top:18px;border:2px solid var(--line);border-radius:8px}
+.steps.shots>div{min-height:0}.steps.shots h3{min-height:2.2em}
+section[data-k=steps] h2{max-width:none}
 .reasons>div{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:36px;padding:22px 0;border-top:2px solid var(--line);align-items:baseline}
 .reasons p{color:var(--soft);font-size:25px}
 .data{display:grid;grid-template-columns:repeat(3,1fr);gap:40px}
