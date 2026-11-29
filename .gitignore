@@ -11,8 +11,12 @@ docs/*
 !docs/ПИТЧ.md
 !docs/ПИТЧ-на-троих.md
 !docs/ПИТЧ-на-троих.pdf
+!docs/Карточки-для-выступления.pdf
 HANDOFF.md
 __pycache__/
 *.pyc
 .DS_Store
 engine/server/target/
+
+# публичная демо-версия собирается во временную папку
+site/
