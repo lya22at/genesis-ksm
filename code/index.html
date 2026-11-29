@@ -587,7 +587,15 @@ input,select,textarea{font-weight:500}
 <p class="lead">Одна доска: ваши сделки и заявки из файла вместе. Перетащите карточку в другую колонку, чтобы сменить этап.</p></div>
 <button class="b" id="d-new">+ Сделка</button></div>
 <div class="tools"><span id="d-tools"><button class="b sec sm" id="d-seed">Взять 25 заявок из напоминаний</button> <label class="b sec sm" style="display:inline-flex">Загрузить сделки из файла CSV<input type="file" id="d-file" accept=".csv" style="display:none"></label></span>
-<label style="flex-direction:row;align-items:center;gap:6px;margin-left:auto">Менеджер<select id="d-man"></select></label></div>
+</div>
+<div class="card" style="padding:12px 14px"><div class="row sf">
+<label style="flex:1;min-width:190px">Клиент<input id="d-cli" placeholder="Номер или имя клиента" autocomplete="off"></label>
+<label>Менеджер<select id="d-man"></select></label>
+<label>Вид товара<select id="d-grp"><option value="">все виды</option></select></label>
+<label>Тип клиента<select id="d-typ"><option value="">все типы</option></select></label>
+<label>Период<select id="d-days"><option value="0">всё время</option><option value="30">последние 30 дней</option><option value="60">последние 60 дней</option><option value="90">последние 90 дней</option></select></label>
+<button class="b sec sm" id="d-reset">Сбросить</button>
+</div><p class="mute" id="d-count" style="margin:10px 0 0" aria-live="polite"></p></div>
 <div class="board" id="d-board"></div>
 <p class="mute" id="d-note" style="margin:10px 0 0"></p>
 </section>
@@ -816,10 +824,11 @@ async function useRem(id){
 }
 
 // ---- раскрой
+let CUTR=null;const CF={mat:'',src:'',q:''};
 async function loadCut(){
   const r=await api('/api/cut',{});
   if(r.error){$('c-out').innerHTML=`<div class="card err">${esc(r.error)}</div>`;return}
-  const s=r.summary;
+  CUTR=r;const s=r.summary;
   let h=`<div class="kpis"><div class="kpi money"><b>${num(s.money)} тг</b><span>нового стекла не пришлось резать</span></div>
   <div class="kpi"><b>${s.from_stock} из ${s.parts}</b><span>деталей вырезается из остатков</span></div>
   <div class="kpi"><b>${dec(s.share)} %</b><span>площади всех деталей закрыто остатками</span></div>
@@ -828,10 +837,35 @@ async function loadCut(){
   h+=`<div class="card"><h3>Экономия по материалам</h3><table><tr><th>Материал</th><th class="n">Деталей</th><th class="n">Из остатков</th><th class="n">Площадь деталей, м²</th><th class="n">Закрыто остатками, м²</th><th class="n">Экономия, тг</th></tr>`+
   s.by_material.map(m=>`<tr><td>${esc(m.material)}</td><td class="n">${m.parts}</td><td class="n">${m.from_stock}</td><td class="n">${num(m.area)}</td><td class="n">${num(m.cov)}</td><td class="n">${num(m.money)}</td></tr>`).join('')+
   `<tr><td><b>Всего</b></td><td class="n"><b>${s.parts}</b></td><td class="n"><b>${s.from_stock}</b></td><td class="n"><b>${num(s.area_total)}</b></td><td class="n"><b>${num(s.area_cov)}</b></td><td class="n"><b>${num(s.money)}</b></td></tr></table></div>`;
-  h+=`<div class="card"><h3>Схемы: как резать каждый остаток</h3><p class="mute" style="margin:0 0 10px">Зелёные прямоугольники — детали с номером и размером в мм. Светлое поле — что останется от остатка.</p><div class="scroll" style="max-height:620px"><div class="grid">`+r.used.map(u=>`<div class="rem"><b>${esc(u.remnant_id)}</b> · ${esc(u.material)} · ${esc(u.size)} мм${u.svg}<div><b>${esc(u.place)}</b></div><div class="mute">${esc(u.parts.join(', '))}</div></div>`).join('')+`</div></div></div>`;
-  h+=`<div class="card"><h3>Все детали: откуда резать</h3><div class="scroll"><table><tr><th>Деталь</th><th>Заказ</th><th>Материал</th><th>Размер, мм</th><th>Откуда резать</th><th>Где лежит</th></tr>`+
-  r.table.map(t=>`<tr><td>${esc(t.part_id)}</td><td>${esc(t.order)}</td><td>${esc(t.material)}</td><td>${esc(t.size)}</td><td>${t.remnant_id=='NEW'?'<span class="tag gray">новый лист</span>':'<span class="tag">остаток '+esc(t.remnant_id)+'</span>'}</td><td>${esc(t.place)}</td></tr>`).join('')+`</table></div></div>`;
+  const mats=[...new Set(r.table.map(t=>t.material))].sort((a,b)=>a.localeCompare(b,'ru',{numeric:true}));
+  h+=`<div class="card" style="padding:12px 14px"><div class="row sf">
+  <label style="flex:1;min-width:200px">Поиск<input id="cf-q" placeholder="Номер детали, заказа, остатка или ячейка" autocomplete="off"></label>
+  <label>Материал<select id="cf-mat"><option value="">все материалы</option>${opt(mats,CF.mat)}</select></label>
+  <label>Откуда резать<select id="cf-src"><option value="">всё</option><option value="stock">из остатков</option><option value="new">из нового листа</option></select></label>
+  <button class="b sec sm" id="cf-reset">Сбросить</button></div>
+  <p class="mute" id="cf-count" style="margin:10px 0 0" aria-live="polite"></p></div>
+  <div class="card"><h3>Схемы: как резать каждый остаток</h3><p class="mute" style="margin:0 0 10px">Зелёные прямоугольники: детали с номером и размером в мм. Светлое поле: что останется от остатка.</p><div class="scroll" style="max-height:620px"><div class="grid" id="cf-grid" style="grid-template-columns:repeat(auto-fill,minmax(330px,1fr));margin-bottom:14px"></div></div></div>
+  <div class="card"><h3>Все детали: откуда резать</h3><div class="scroll"><table id="cf-table"></table></div></div>`;
   $('c-out').innerHTML=h;
+  $('cf-q').value=CF.q;$('cf-src').value=CF.src;
+  const sync=()=>{CF.q=$('cf-q').value.trim();CF.mat=$('cf-mat').value;CF.src=$('cf-src').value;drawCut()};
+  $('cf-q').oninput=sync;$('cf-mat').onchange=sync;$('cf-src').onchange=sync;
+  $('cf-reset').onclick=()=>{$('cf-q').value='';$('cf-mat').value='';$('cf-src').value='';sync()};
+  drawCut();
+}
+function drawCut(){
+  const r=CUTR;if(!r)return;const q=CF.q.toLowerCase();
+  const rows=r.table.filter(t=>(!CF.mat||t.material===CF.mat)&&(!CF.src||(t.remnant_id==='NEW')===(CF.src==='new'))
+    &&(!q||(t.part_id+' '+t.order+' '+t.remnant_id+' '+t.place+' '+t.size).toLowerCase().includes(q)));
+  const keep=new Set(rows.map(t=>t.remnant_id));
+  const used=CF.src==='new'?[]:r.used.filter(u=>(!CF.mat||u.material===CF.mat)&&(!q||keep.has(u.remnant_id)||(u.remnant_id+' '+u.place).toLowerCase().includes(q)));
+  const fromStock=rows.filter(t=>t.remnant_id!=='NEW').length;
+  $('cf-count').textContent=`Показано деталей: ${rows.length} из ${r.table.length}. Из остатков: ${fromStock}, из нового листа: ${rows.length-fromStock}. Схем остатков: ${used.length}.`;
+  $('cf-grid').innerHTML=used.length?used.map(u=>`<div class="rem"><b>${esc(u.remnant_id)}</b> · ${esc(u.material)} · ${esc(u.size)} мм${u.svg}<div><b>${esc(u.place)}</b></div><div class="mute">${esc(u.parts.join(', '))}</div></div>`).join('')
+    :'<div class="mute" style="padding:8px 2px">Под такие условия схем нет: эти детали режутся из нового листа или фильтр ничего не нашёл.</div>';
+  $('cf-table').innerHTML=rows.length?'<tr><th>Деталь</th><th>Заказ</th><th>Материал</th><th>Размер, мм</th><th>Откуда резать</th><th>Где лежит</th></tr>'+
+  rows.map(t=>`<tr><td>${esc(t.part_id)}</td><td>${esc(t.order)}</td><td>${esc(t.material)}</td><td>${esc(t.size)}</td><td>${t.remnant_id=='NEW'?'<span class="tag gray">новый лист</span>':'<span class="tag">остаток '+esc(t.remnant_id)+'</span>'}</td><td>${esc(t.place)}</td></tr>`).join('')
+    :'<tr><td class="mute">Под такие условия деталей нет. Измените фильтры или нажмите «Сбросить».</td></tr>';
 }
 
 // ---- склад: плитки и таблица, поиск, фильтры, сортировка
@@ -1003,8 +1037,13 @@ $('d-file').onchange=async e=>{
   $('d-note').textContent=r.error||`Загружено сделок: ${r.added}${r.skipped?`, пропущено строк: ${r.skipped}`:''}.`;
 };
 async function loadDeals(){
-  const man=$('d-man').value;const r=await api('/api/crm/board',{manager:man});await getCrm(true);
+  const f={manager:$('d-man').value,group:$('d-grp').value,client:$('d-cli').value.trim(),ctype:$('d-typ').value,days:+$('d-days').value};
+  const r=await api('/api/crm/board',f);if(r.error)return;await getCrm(true);
   if(!$('d-man').options.length)$('d-man').innerHTML='<option value="">все менеджеры</option>'+opt(r.managers||[]);
+  if($('d-grp').options.length<=1)$('d-grp').innerHTML='<option value="">все виды</option>'+opt(r.groups||[]);
+  if($('d-typ').options.length<=1)$('d-typ').innerHTML='<option value="">все типы</option>'+opt(r.types||[]);
+  const on=f.manager||f.group||f.client||f.ctype||f.days;
+  $('d-count').textContent=`${on?'По фильтру: ':'Всего: '}${num(r.shown)} сделок и заявок на ${num(r.money)} тг.${f.ctype?' Тип клиента есть только у заявок из файла, свои сделки при этом фильтре скрыты.':''}${f.days?' Срок у заявок из файла считается по номеру дня, у своих сделок по дате создания.':''}`;
   const B=$('d-board');B.className='board s5';
   B.innerHTML=(r.cols||[]).map(c=>`<div class="col" data-stage="${esc(c.stage)}"><header>${esc(c.stage)}<span>${c.n}</span></header><div class="cards">`+
    c.cards.map(d=>d.kind==='deal'
@@ -1013,7 +1052,9 @@ async function loadDeals(){
    `</div><footer>Сумма: ${num(c.money)} тг${c.hidden?` · ещё ${c.hidden} старых заявок не показано`:''}</footer></div>`).join('');
   $('d-note').textContent=`Ваших сделок: ${r.mine}. Заявок из файла: ${r.apps} (проданные стоят в «Продано», остальные в «Отказ»). Заявку из файла можно перетащить на другой этап, чтобы вернуть её в работу.`;
 }
-$('d-man').onchange=loadDeals;
+['d-man','d-grp','d-typ','d-days'].forEach(i=>$(i).onchange=loadDeals);
+let dCliT=null;$('d-cli').oninput=()=>{clearTimeout(dCliT);dCliT=setTimeout(loadDeals,250)};
+$('d-reset').onclick=()=>{['d-man','d-grp','d-typ','d-cli'].forEach(i=>$(i).value='');$('d-days').value='0';loadDeals()};
 const DB=$('d-board');
 DB.addEventListener('dragstart',e=>{const d=e.target.closest('.deal[draggable]');if(d)e.dataTransfer.setData('text/plain',d.dataset.id)});
 DB.addEventListener('dragover',e=>{const c=e.target.closest('.col[data-stage]');if(c){e.preventDefault();DB.querySelectorAll('.col.over').forEach(x=>x!==c&&x.classList.remove('over'));c.classList.add('over')}});

@@ -307,6 +307,13 @@ def hook_key():
         return f.read().strip()
 
 
+def _days(v):
+    try:
+        return max(0, min(366, int(v or 0)))
+    except (TypeError, ValueError):
+        return 0
+
+
 def safe(fn):
     def run(b):
         try:
@@ -319,7 +326,8 @@ def safe(fn):
 ROUTES = {'/api/crm': lambda _: workcrm.state(), '/api/crm/deal': safe(workcrm.deal_save),
           '/api/crm/deal/delete': safe(workcrm.deal_delete),
           '/api/crm/import': safe(lambda b: workcrm.deals_import(b.get('rows') or [])),
-          '/api/crm/board': lambda b: workcrm.board(str(b.get('manager', ''))), '/api/crm/reopen': safe(workcrm.reopen),
+          '/api/crm/board': lambda b: workcrm.board(str(b.get('manager') or ''), str(b.get('group') or ''), str(b.get('client') or '')[:60],
+                                                   str(b.get('ctype') or ''), _days(b.get('days'))), '/api/crm/reopen': safe(workcrm.reopen),
           '/api/crm/seed': safe(lambda _: workcrm.deals_from_reminders()),
           '/api/crm/call': safe(workcrm.call_add), '/api/crm/task': safe(workcrm.task_save),
           '/api/crm/task/delete': safe(workcrm.task_delete),

@@ -203,25 +203,41 @@ def task_delete(b):
     return {'ok': True}
 
 
-def board(manager=''):
+def board(manager='', group='', client='', ctype='', days=0):
     """Одна доска: сделки менеджера и заявки из файла вместе.
 
     Заявка из файла с отметкой «продано» стоит в колонке «Продано», без неё в колонке «Отказ».
     Если менеджер перетащил заявку на другой этап, она становится сделкой и из истории не дублируется.
+    Фильтры: менеджер, вид товара, клиент (часть номера или имени), тип клиента, последние days дней.
+    У заявок из файла срок считается по колонке «день_года», у своих сделок по дате создания.
     """
     d = load()
     apps = core.load('applications')
     taken = {x.get('source') for x in d['deals']}
+    client = client.strip().lower()
+    last = max((int(r['день_года']) for r in apps), default=0)
+    since = (datetime.date.today() - datetime.timedelta(days=days)).isoformat() if days else ''
+
+    def deal_ok(x):
+        return ((not manager or x.get('manager') == manager) and (not group or x.get('group') == group)
+                and (not client or client in x.get('client', '').lower()) and not ctype
+                and (not since or x.get('created', '') >= since))
+
+    def app_ok(r):
+        return ((not manager or r['manager'] == manager) and (not group or r['группа_товара'] == group)
+                and (not client or client in r.get('client_id', '').lower()) and (not ctype or r['тип_клиента'] == ctype)
+                and (not days or int(r['день_года']) > last - days))
+
     cols = []
     for st in STAGES:
-        mine = [x for x in d['deals'] if x['stage'] == st and (not manager or x.get('manager') == manager)]
+        mine = [x for x in d['deals'] if x['stage'] == st and deal_ok(x)]
         cards = [dict(x, kind='deal') for x in reversed(mine)]
         n, money = len(mine), sum(x['sum'] for x in mine)
         hist = []
         if st in ('Продано', 'Отказ') and apps and 'продано' in apps[0]:
             want = '1' if st == 'Продано' else '0'
-            hist = sorted((r for r in apps if r['продано'] == want and r['app_id'] not in taken
-                           and (not manager or r['manager'] == manager)), key=lambda r: -int(r['день_года']))
+            hist = sorted((r for r in apps if r['продано'] == want and r['app_id'] not in taken and app_ok(r)),
+                          key=lambda r: -int(r['день_года']))
             n += len(hist)
             money += sum(float(r['сумма_тг']) for r in hist)
             cards += [{'kind': 'app', 'id': 'app:' + r['app_id'], 'client': r.get('client_id', ''), 'type': r['тип_клиента'],
@@ -229,7 +245,10 @@ def board(manager=''):
                        'day': int(r['день_года']), 'back': r.get('вернулся_за_60_дней', ''),
                        'complaint': r.get('жалоба', '')} for r in hist[:30]]
         cols.append({'stage': st, 'n': n, 'money': round(money), 'cards': cards, 'hidden': max(0, len(hist) - 30)})
-    return {'cols': cols, 'managers': sorted({r['manager'] for r in apps}), 'mine': len(d['deals']), 'apps': len(apps)}
+    groups = sorted({r['группа_товара'] for r in apps} | {x['group'] for x in d['deals'] if x.get('group')})
+    return {'cols': cols, 'managers': sorted({r['manager'] for r in apps}), 'mine': len(d['deals']), 'apps': len(apps),
+            'groups': groups, 'types': sorted({r['тип_клиента'] for r in apps}),
+            'shown': sum(c['n'] for c in cols), 'money': sum(c['money'] for c in cols)}
 
 
 def reopen(b):
